@@ -1,5 +1,5 @@
 // What the Skills and Loadouts views track. Numbers (pet, attribute, reforge, gem and enchant values) come from the
-// NEU repo at run time; this file only says which of them matter for which stat. Texts are German like the UI.
+// NEU repo at run time; this file only says which of them matter for which stat. 
 
 /** Stat key → name as written on items. */
 export const STATS = {

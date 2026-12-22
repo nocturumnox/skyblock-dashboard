@@ -1,6 +1,7 @@
 // Skills and Loadouts: what each skill's stats are now (from gear, pet and attributes we can see) and every upgrade that
 // raises them, with live prices. Values are read from the NEU repo, so balance changes arrive with its daily refresh.
 import { STATS, SKILLS, CONDITIONAL_ATTRIBUTES, ATTRIBUTE_GROUPS, PETS, ENCHANTS, FULL_SET_BONUS, LOADOUTS } from '../data/skillplan.js';
+import { $t } from '../../public/i18n.js';
 import { petLevel } from './pets.js';
 import { perkStats } from './trees.js';
 import { SKILL_STATS } from '../data/trees.js';
@@ -15,6 +16,7 @@ const GEM_QUALITY = ['ROUGH', 'FLAWED', 'FINE', 'FLAWLESS', 'PERFECT'];
 const snake = (stat) => STATS[stat].toLowerCase().replace(/ /g, '_');
 const clean = (s) => String(s).replace(/§./g, '').replace(/[^\x20-\x7e]/g, ' ').replace(/\s+/g, ' ').trim();
 const round = (n) => Math.round(n * 100) / 100;
+const gearLabel = (name, group) => (group === 'armor' ? $t`${name}-Rüstung` : $t`${name}-Ausrüstung`);
 const reforgeKey = (s) => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
 const pretty = (s) => String(s).toLowerCase().split('_').map((w) => w && w[0].toUpperCase() + w.slice(1)).join(' ');
 
@@ -135,8 +137,7 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
     if (!g.length) return null;
     if (group === 'tool') return neu.item(g[0].it.id)?.name || g[0].it.name || pretty(g[0].it.id);
     const sets = new Set(g.map((x) => setOf(x.it.id)));
-    const label = group === 'armor' ? 'Rüstung' : 'Ausrüstung';
-    return sets.size === 1 && !sets.has(null) ? `${setName([...sets][0])}-${label}` : g.length === 1 ? neu.name(g[0].it.id) : `deine ${label}`;
+    return sets.size === 1 && !sets.has(null) ? gearLabel(setName([...sets][0]), group) : g.length === 1 ? neu.name(g[0].it.id) : group === 'armor' ? $t`deine Rüstung` : $t`deine Ausrüstung`;
   };
   const fullSetBonus = (ids) => {
     for (const [k, v] of Object.entries(FULL_SET_BONUS)) if (ARMOR.every((s) => ids.includes(`${k}_${s}`))) return v;
@@ -154,14 +155,14 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
   };
 
   // ---------- per skill: gear upgrades ----------
-  for (const [skill, [stat, per]] of Object.entries(SKILL_STATS)) addPart(stat, 'Skill-Level', per * (summary.skills[skill]?.level || 0));
-  for (const [stat, by] of Object.entries(perkStats(trees))) for (const [tree, v] of Object.entries(by)) addPart(stat, `${tree}-Perks`, v);
+  for (const [skill, [stat, per]] of Object.entries(SKILL_STATS)) addPart(stat, $t`Skill-Level`, per * (summary.skills[skill]?.level || 0));
+  for (const [stat, by] of Object.entries(perkStats(trees))) for (const [tree, v] of Object.entries(by)) addPart(stat, $t`${tree}-Perks`, v);
   const gearOf = {};
   for (const sk of SKILLS) {
     const gear = bestGear(sk);
     gearOf[sk.id] = gear;
     for (const stat of sk.stats) for (const g of ['armor', 'equipment', 'tool']) addPart(stat, groupName(gear, g), gear.filter((x) => x.group === g).reduce((a, x) => a + itemStat(x.it, stat), 0));
-    if (sk.id === 'farm') addPart('FF', 'Set-Bonus', fullSetBonus(gear.map((x) => x.it.id)));
+    if (sk.id === 'farm') addPart('FF', $t`Set-Bonus`, fullSetBonus(gear.map((x) => x.it.id)));
 
     for (const group of ['armor', 'equipment', 'tool']) {
       const pieces = gear.filter((x) => x.group === group);
@@ -176,13 +177,13 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
       if (sk.id === 'farm' && group === 'tool') {
         const it = pieces[0].it; const n = 5 - (it.dummies || 0); const b = buy('FARMING_FOR_DUMMIES');
         if (n > 0 && b) push({ id: `dummies-${it.id}`, stat: 'FF', n: `Farming for Dummies ×${n}`, on, g: n, c: b.unit * n, ah: b.ah, grp: tag, buy: `${n} Farming for Dummies`, cmd: 'Farming for Dummies',
-          steps: [`${n} Bücher Farming for Dummies im Bazaar kaufen`, 'Zum Amboss gehen', 'Bücher nacheinander auf das Werkzeug'] });
+          steps: [$t`${n} Bücher Farming for Dummies im Bazaar kaufen`, $t`Zum Amboss gehen`, $t`Bücher nacheinander auf das Werkzeug`] });
       }
       if (sk.id === 'wood') {
         const free = pieces.filter((x) => !/sweep/.test(x.it.boosters || '') && !(x.it.lore || []).some((l) => /sweep booster/i.test(l)));
         const b = buy('SWEEP_BOOSTER'); const n = free.length; const each = group === 'tool' ? 5 : group === 'armor' ? 3 : 2;
         if (n && b) push({ id: `booster-${tag}`, stat: 'SW', n: `Sweep Booster${n > 1 ? ` ×${n}` : ''}`, on, g: each * n, c: b.unit * n, ah: b.ah, grp: tag, buy: `${n} Sweep Booster`, cmd: 'Sweep Booster',
-          steps: [`${n} Sweep Booster im Bazaar kaufen`, 'Zum Amboss gehen', n > 1 ? 'Je einen Booster pro Teil' : 'Mit dem Booster kombinieren'] });
+          steps: [$t`${n} Sweep Booster im Bazaar kaufen`, $t`Zum Amboss gehen`, n > 1 ? $t`Je einen Booster pro Teil` : $t`Mit dem Booster kombinieren`] });
       }
       if (sk.id === 'mine' && group === 'tool' && pieces[0].type.endsWith('DRILL')) engineRows(pieces[0], on, tag);
     }
@@ -208,9 +209,9 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
       const b = n && buy(stone.internalName);
       if (!b || meets(stone.internalName).length) continue;
       const name = neu.name(stone.internalName);
-      options.push({ id: `reforge-${tag}-${stat}-${stone.internalName}`, stat, n: `${stone.reforgeName}-Reforge${n > 1 ? ` ×${n}` : ''}`, on, g: gain, c: b.unit * n + apply, ah: b.ah,
-        k: `reforge-${tag}`, u: `reforge-${tag}-${stone.internalName}`, grp: tag, t: old.size ? `Ersetzt ${[...old].join(', ')}` : '', buy: `${n} ${name}`, cmd: name,
-        steps: [`${n} ${name} ${b.ah ? 'im Auktionshaus' : 'im Bazaar'} kaufen`, 'Zum Reforge-Amboss hinten beim Blacksmith im Hub gehen', n > 1 ? `Alle ${n} Teile nacheinander umschmieden` : `${group === 'tool' ? 'Werkzeug' : 'Teil'} links, Stein rechts einlegen und bestätigen`] });
+      options.push({ id: `reforge-${tag}-${stat}-${stone.internalName}`, stat, n: $t`${stone.reforgeName}-Reforge${n > 1 ? ` ×${n}` : ''}`, on, g: gain, c: b.unit * n + apply, ah: b.ah,
+        k: `reforge-${tag}`, u: `reforge-${tag}-${stone.internalName}`, grp: tag, t: old.size ? $t`Ersetzt ${[...old].join(', ')}` : '', buy: `${n} ${name}`, cmd: name,
+        steps: [$t`${n} ${name} ${b.ah ? $t`im Auktionshaus` : $t`im Bazaar`} kaufen`, $t`Zum Reforge-Amboss hinten beim Blacksmith im Hub gehen`, n > 1 ? $t`Alle ${n} Teile nacheinander umschmieden` : $t`${group === 'tool' ? $t`Werkzeug` : $t`Teil`} links, Stein rechts einlegen und bestätigen`] });
     }
     twoBest(options).forEach(push);
   }
@@ -251,9 +252,9 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
       }
       if (!n || !ok) continue;
       const name = `${pretty(quality)} ${pretty(gem)}`;
-      push({ id: `gem-${tag}-${stat}-${quality}-${direct ? 'd' : 'm'}`, stat, n: `${name}${n > 1 ? ` ×${n}` : ''}${direct ? '' : ' in freie Slots'}`, on, g: gain, c: cost, ah: unit.ah, k: `gem-${tag}-${direct ? gem : 'multi'}`, grp: tag,
-        t: opened ? `${opened === 1 ? '1 Slot wird' : `${opened} Slots werden`} freigeschaltet` : '', buy: `${gems} ${name} Gemstone`, cmd: `${name} Gemstone`,
-        steps: [`${gems} ${name} im Bazaar kaufen`, 'Zum Gemstone Grinder bei Geo gehen', opened ? `Slots freischalten${direct ? '' : ' (dafür brauchst du auch andere Gemstones)'} und Steine einsetzen` : 'Steine einsetzen, die Slots sind schon offen'] });
+      push({ id: `gem-${tag}-${stat}-${quality}-${direct ? 'd' : 'm'}`, stat, n: `${name}${n > 1 ? ` ×${n}` : ''}${direct ? '' : $t` in freie Slots`}`, on, g: gain, c: cost, ah: unit.ah, k: `gem-${tag}-${direct ? gem : 'multi'}`, grp: tag,
+        t: opened ? $t`${opened === 1 ? $t`1 Slot wird` : $t`${opened} Slots werden`} freigeschaltet` : '', buy: `${gems} ${name} Gemstone`, cmd: `${name} Gemstone`,
+        steps: [$t`${gems} ${name} im Bazaar kaufen`, $t`Zum Gemstone Grinder bei Geo gehen`, opened ? $t`Slots freischalten${direct ? '' : $t` (dafür brauchst du auch andere Gemstones)`} und Steine einsetzen` : $t`Steine einsetzen, die Slots sind schon offen`] });
     }
   }
 
@@ -274,8 +275,8 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
       if (!b) continue;
       const label = `${pretty(e.id.replace('ULTIMATE_', ''))}`;
       const total = b.count * n; const what = `${label} ${ROMAN[b.level]}`;
-      options.push({ id: `ench-${tag}-${e.id}-${level}`, stat: e.stat, n: `${label} ${ROMAN[level]}${n > 1 ? ` ×${n}` : ''}`, on, g: gain, c: b.cost * n, ah: b.ah, k: `ench-${tag}-${e.id}`, grp: tag, t: e.note || '',
-        buy: `${total} ${what}`, cmd: what, steps: [`${total} ${total > 1 ? 'Bücher' : 'Buch'} ${what} ${b.ah ? 'im Auktionshaus' : 'im Bazaar'} kaufen`, b.count > 1 ? `Am Amboss zu Stufe ${ROMAN[level]} kombinieren` : 'Zum Amboss gehen', n > 1 ? 'Jedes Teil mit einem Buch kombinieren' : 'Mit dem Teil kombinieren'] });
+      options.push({ id: `ench-${tag}-${e.id}-${level}`, stat: e.stat, n: `${label} ${ROMAN[level]}${n > 1 ? ` ×${n}` : ''}`, on, g: gain, c: b.cost * n, ah: b.ah, k: `ench-${tag}-${e.id}`, grp: tag, t: e.note ? $t(e.note) : '',
+        buy: `${total} ${what}`, cmd: what, steps: [$t`${total} ${total > 1 ? $t`Bücher` : $t`Buch`} ${what} ${b.ah ? $t`im Auktionshaus` : $t`im Bazaar`} kaufen`, b.count > 1 ? $t`Am Amboss zu Stufe ${ROMAN[level]} kombinieren` : $t`Zum Amboss gehen`, n > 1 ? $t`Jedes Teil mit einem Buch kombinieren` : $t`Mit dem Teil kombinieren`] });
     }
     twoBest(options).forEach(push);
   }
@@ -287,8 +288,8 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
       for (const it of neu.items.values()) {
         if (!/DRILL_ENGINE$/.test(it.id) || meets(it.id).length) continue;
         const b = buy(it.id); const gain = val(it.id, stat) - (p.it.drillEngine ? val(p.it.drillEngine, stat) : 0);
-        if (b && gain > 0) options.push({ id: `engine-${stat}-${it.id}`, stat, n: it.name, on, g: gain, c: b.unit, ah: b.ah, k: 'engine', u: `engine-${it.id}`, grp: tag, t: p.it.drillEngine ? `Ersetzt ${neu.name(p.it.drillEngine)}` : '', buy: `1 ${it.name}`, cmd: it.name,
-          steps: [`${it.name} kaufen`, 'Zum Drill Mechanic gehen', 'Engine in den Drill einsetzen'] });
+        if (b && gain > 0) options.push({ id: `engine-${stat}-${it.id}`, stat, n: it.name, on, g: gain, c: b.unit, ah: b.ah, k: 'engine', u: `engine-${it.id}`, grp: tag, t: p.it.drillEngine ? $t`Ersetzt ${neu.name(p.it.drillEngine)}` : '', buy: `1 ${it.name}`, cmd: it.name,
+          steps: [$t`${it.name} kaufen`, $t`Zum Drill Mechanic gehen`, $t`Engine in den Drill einsetzen`] });
       }
       twoBest(options).forEach(push);
     }
@@ -306,7 +307,7 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
     for (const [key, ids] of Object.entries(neu.constants.museum?.sets_to_items || {})) {
       const slots = ids.map((id) => ({ id, ...slotOf(typeOf(id, neu)) }));
       if (slots.length < 2 || slots.some((s) => s.group === 'tool' || !neu.item(s.id)) || new Set(slots.map((s) => s.slot)).size !== slots.length) continue;
-      candidates.push({ key, name: `${setName(key)}-${slots[0].group === 'armor' ? 'Rüstung' : 'Ausrüstung'}`, group: slots[0].group, slots });
+      candidates.push({ key, name: gearLabel(setName(key), slots[0].group), group: slots[0].group, slots });
     }
     for (const it of neu.items.values()) {
       const type = typeOf(it.id, neu);
@@ -328,9 +329,9 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
         const craft = pr.some((x) => x.craft); const n = need.length;
         const names = need.map((s) => neu.name(s.id));
         const old = [...new Set(c.slots.map((s) => bySlot.get(s.slot)?.it.id).filter(Boolean))];
-        options.push({ id: `gear-${stat}-${c.key}`, stat, n: c.name, on: old.length ? `ersetzt ${group === 'tool' ? neu.name(old[0]) : groupName(gear, group)}` : 'neu', g: gain, c: pr.reduce((a, x) => a + x.unit, 0), ah: !craft && pr.some((x) => x.ah), craft, k: `gear-${sk.id}-${group}`, u: `gear-${c.key}`, rep: old.length ? `${sk.id}-${group}` : null,
-          t: old.length ? 'Reforge, Bücher und Steine fangen neu an' : '', buy: n === 1 ? `1 ${names[0]}` : `${n} Teile ${c.name}`, cmd: n === 1 ? names[0] : setName(c.key), item: need[0].id,
-          steps: [craft ? `Craften ist günstiger als kaufen: ${names.join(', ')}` : `Kaufen: ${names.join(', ')}`, craft ? 'Zutaten im Bazaar kaufen und im Recipe Book craften' : 'Günstigstes Sofortkauf-Angebot nehmen', group === 'tool' ? 'Werkzeug benutzen, danach neu verzaubern' : 'Anziehen und als Loadout speichern'] });
+        options.push({ id: `gear-${stat}-${c.key}`, stat, n: c.name, on: old.length ? $t`ersetzt ${group === 'tool' ? neu.name(old[0]) : groupName(gear, group)}` : 'neu', g: gain, c: pr.reduce((a, x) => a + x.unit, 0), ah: !craft && pr.some((x) => x.ah), craft, k: `gear-${sk.id}-${group}`, u: `gear-${c.key}`, rep: old.length ? `${sk.id}-${group}` : null,
+          t: old.length ? $t`Reforge, Bücher und Steine fangen neu an` : '', buy: n === 1 ? `1 ${names[0]}` : $t`${n} Teile ${c.name}`, cmd: n === 1 ? names[0] : setName(c.key), item: need[0].id,
+          steps: [craft ? $t`Craften ist günstiger als kaufen: ${names.join(', ')}` : $t`Kaufen: ${names.join(', ')}`, craft ? $t`Zutaten im Bazaar kaufen und im Recipe Book craften` : $t`Günstigstes Sofortkauf-Angebot nehmen`, group === 'tool' ? $t`Werkzeug benutzen, danach neu verzaubern` : $t`Anziehen und als Loadout speichern`] });
       }
       twoBest(options).forEach(push);
     }
@@ -364,10 +365,10 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
       if (!ATTRIBUTE_GROUPS[key]) addPart(stat, a.abilityName, per * level);
       if (level >= target || shards <= 0 || !b) continue;
       const need = shards - inBox;
-      push({ id: `attr-${key}-${target}-${stat}`, u: `attr-${key}-${target}`, attr: key, a: 1, stat, n: `${a.abilityName} bis Stufe ${ROMAN[target]}`, on: 'Attribut', g: per * (target - level), c: Math.max(1, b.unit * need), ah: b.ah, k: ATTRIBUTE_GROUPS[key] || null,
-        t: [cond?.[1], level ? `Du hast Stufe ${ROMAN[level]}` : '', inBox ? `${inBox} Shards hast du schon` : ''].filter(Boolean).join('. '),
+      push({ id: `attr-${key}-${target}-${stat}`, u: `attr-${key}-${target}`, attr: key, a: 1, stat, n: $t`${a.abilityName} bis Stufe ${ROMAN[target]}`, on: $t`Attribut`, g: per * (target - level), c: Math.max(1, b.unit * need), ah: b.ah, k: ATTRIBUTE_GROUPS[key] || null,
+        t: [cond && $t(cond[1]), level ? $t`Du hast Stufe ${ROMAN[level]}` : '', inBox ? $t`${inBox} Shards hast du schon` : ''].filter(Boolean).join('. '),
         buy: `${need} ${a.displayName} Shard`, cmd: `${a.displayName} Shard`,
-        steps: [need ? `${need} ${a.displayName} Shards im Bazaar kaufen` : 'Du hast schon alle Shards', 'In die Hunting Box legen (Rechtsklick mit dem Shard)', `In der Hunting Box einlösen, bis Stufe ${ROMAN[target]} erreicht ist`] });
+        steps: [need ? $t`${need} ${a.displayName} Shards im Bazaar kaufen` : $t`Du hast schon alle Shards`, $t`In die Hunting Box legen (Rechtsklick mit dem Shard)`, $t`In der Hunting Box einlösen, bis Stufe ${ROMAN[target]} erreicht ist`] });
     }
   }
 
@@ -389,19 +390,19 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
       if (v > (petNow[stat]?.v || 0)) petNow[stat] = { v, type, level: p.level, tier: p.tier };
     }
   }
-  for (const [stat, x] of Object.entries(petNow)) addPart(stat, `Pet ${petName(x.type)}`, x.v);
+  for (const [stat, x] of Object.entries(petNow)) addPart(stat, $t`Pet ${petName(x.type)}`, x.v);
   const petRow = (type, extra) => {
     const b = buy(`${type};4`); const name = petName(type); const have = bestMine(type);
     if (!b) return null;
-    return { pet: type, u: `pet-${type}`, n: `Legendary ${name}`, on: 'Pet', c: b.unit, ah: true, k: 'pet', buy: `1 ${name}`, cmd: name,
-      t: ['Wert auf Level 100', have ? `du hast ${pretty(have.tier)}, Level ${have.level}` : ''].filter(Boolean).join(', '),
-      steps: [`Im Auktionshaus nach Legendary ${name} suchen`, 'Günstigstes Sofortkauf-Angebot nehmen', 'Im Pet-Menü aktivieren und leveln'], ...extra };
+    return { pet: type, u: `pet-${type}`, n: `Legendary ${name}`, on: $t`Pet`, c: b.unit, ah: true, k: 'pet', buy: `1 ${name}`, cmd: name,
+      t: [$t`Wert auf Level 100`, have ? $t`du hast ${pretty(have.tier)}, Level ${have.level}` : ''].filter(Boolean).join(', '),
+      steps: [$t`Im Auktionshaus nach Legendary ${name} suchen`, $t`Günstigstes Sofortkauf-Angebot nehmen`, $t`Im Pet-Menü aktivieren und leveln`], ...extra };
   };
   for (const [type, stats] of Object.entries(PETS)) for (const [stat, [src, note]] of Object.entries(stats)) {
     if (bestMine(type) && TIERS.indexOf(bestMine(type).tier) >= 4) continue; // owned: level it, no need to buy
     const full = petValue(type, 'LEGENDARY', 100, src); const gain = full - (petNow[stat]?.v || 0);
     const r = gain > 0 && petRow(type, { id: `pet-${type}-${stat}`, stat, g: gain, k: type === 'OWL' ? null : 'pet' });
-    if (r) push({ ...r, t: [note, r.t].filter(Boolean).join('. ') });
+    if (r) push({ ...r, t: [note && $t(note), r.t].filter(Boolean).join('. ') });
   }
   // Green Bandana on the farming pet: +4 Farming Fortune per Garden level.
   const cow = mine.find((p) => p.type === petNow.FF?.type);
@@ -409,8 +410,8 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
   if (cow && gardenXp != null && cow.heldItem !== 'GREEN_BANDANA') {
     let lv = 0; let rest = gardenXp; for (const x of neu.constants.garden?.garden_exp || []) { if (rest < x) break; rest -= x; lv++; }
     const b = buy('GREEN_BANDANA');
-    if (b && lv) push({ id: 'bandana', stat: 'FF', n: 'Green Bandana', on: `Pet ${petName(cow.type)}`, g: 4 * lv, c: b.unit, ah: b.ah, t: `+4 pro Garden-Level, du hast ${lv}${cow.heldItem ? '. Ersetzt das jetzige Pet-Item' : ''}`, buy: '1 Green Bandana', cmd: 'Green Bandana',
-      steps: ['Green Bandana im Auktionshaus suchen', 'Günstigstes Sofortkauf-Angebot nehmen', `Pet-Menü öffnen, mit der Bandana Rechtsklick auf ${petName(cow.type)}`] });
+    if (b && lv) push({ id: 'bandana', stat: 'FF', n: 'Green Bandana', on: $t`Pet ${petName(cow.type)}`, g: 4 * lv, c: b.unit, ah: b.ah, t: $t`+4 pro Garden-Level, du hast ${lv}${cow.heldItem ? $t`. Ersetzt das jetzige Pet-Item` : ''}`, buy: '1 Green Bandana', cmd: 'Green Bandana',
+      steps: [$t`Green Bandana im Auktionshaus suchen`, $t`Günstigstes Sofortkauf-Angebot nehmen`, $t`Pet-Menü öffnen, mit der Bandana Rechtsklick auf ${petName(cow.type)}`] });
   }
 
   // ---------- loadouts ----------
@@ -421,16 +422,16 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
       const have = bestMine(type);
       let row = rows.find((r) => r.pet === type);
       if (!row && !have) { const r = petRow(type, { id: `pet-${type}`, stat: null, g: 0, p: 0 }); if (r) { row = { grp: null, rep: null, ...r, c: Math.round(r.c) }; rows.push(row); } }
-      return { type, name: petName(type), text, have: have ? { tier: pretty(have.tier), level: have.level, active: have.active } : null, row: row?.id || null, price: row?.c ?? null };
+      return { type, name: petName(type), text: $t(text), have: have ? { tier: pretty(have.tier), level: have.level, active: have.active } : null, row: row?.id || null, price: row?.c ?? null };
     });
-    loadouts.push({ skill, purpose, pets,
-      gear: [['armor', 'Rüstung'], ['equipment', 'Ausrüstung'], ['tool', 'Werkzeug']].map(([g, label]) => ({ label, name: groupName(gear, g), count: gear.filter((x) => x.group === g).length })),
+    loadouts.push({ skill, purpose: $t(purpose), pets,
+      gear: [['armor', $t`Rüstung`], ['equipment', $t`Ausrüstung`], ['tool', $t`Werkzeug`]].map(([g, label]) => ({ label, name: groupName(gear, g), count: gear.filter((x) => x.group === g).length })),
       attrs: def.attrs.filter((k) => attrs[k]).map((k) => ({ ...attrs[k], row: rows.find((r) => r.attr === attrs[k].key)?.id || null })) });
   }
 
   const xpTable = neu.constants.leveling?.leveling_xp || [];
   return {
-    skills: SKILLS.map((s) => { const v = summary.skills[s.key]; return { id: s.id, name: s.name, level: v?.level || 0, cap: v?.cap || s.max, max: Math.max(s.max, v?.cap || 0), progress: v?.progress || 0, xp: v?.xp || 0, known: Boolean(v), stats: s.stats, tip: s.tip }; }),
+    skills: SKILLS.map((s) => { const v = summary.skills[s.key]; return { id: s.id, name: s.name, level: v?.level || 0, cap: v?.cap || s.max, max: Math.max(s.max, v?.cap || 0), progress: v?.progress || 0, xp: v?.xp || 0, known: Boolean(v), stats: s.stats, tip: $t(s.tip) }; }),
     stats: Object.fromEntries(Object.entries(STATS).map(([k, name]) => [k, { name, now: round(parts[k].reduce((a, [, v]) => a + v, 0)), parts: parts[k] }])),
     rows, loadouts, xpTable,
     known: { attributes: Boolean(stacks), inventory: Boolean(summary.apiFlags.inventory), garden: Boolean(gardenResp?.garden) },

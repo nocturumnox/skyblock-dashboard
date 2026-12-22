@@ -1,4 +1,5 @@
 // Turn a raw Hypixel v2 profiles response into a flat, typed member summary.
+import { $t } from '../../public/i18n.js';
 import { decodeInventory } from '../lib/nbt.js';
 import { levelFromXp, slayerLevel } from '../lib/levels.js';
 
@@ -6,11 +7,11 @@ const SKILLS = ['FARMING', 'MINING', 'COMBAT', 'FORAGING', 'FISHING', 'ENCHANTIN
 
 export function pickProfile(resp, uuid, wanted) {
   const profiles = resp?.profiles || [];
-  if (!profiles.length) throw new Error('No SkyBlock profiles found for this player (or API access is off).');
+  if (!profiles.length) throw new Error($t`No SkyBlock profiles found for this player (or API access is off).`);
   const p = (wanted && profiles.find((x) => x.cute_name?.toLowerCase() === wanted.toLowerCase()))
     || profiles.find((x) => x.selected) || profiles[0];
   const member = p.members?.[uuid];
-  if (!member) throw new Error('Player is not a member of the selected profile.');
+  if (!member) throw new Error($t`Player is not a member of the selected profile.`);
   return { profile: p, member, list: profiles.map((x) => ({ id: x.profile_id, name: x.cute_name, mode: x.game_mode || 'normal', selected: !!x.selected })) };
 }
 

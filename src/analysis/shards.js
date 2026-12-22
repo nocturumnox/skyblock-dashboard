@@ -1,4 +1,6 @@
 // Every attribute with its shard: level, shards still needed to the next level and to the maximum, and what that costs.
+import { $game } from '../../public/i18n.js';
+
 const clean = (s) => String(s).replace(/§./g, '').replace(/[^\x20-\x7e]/g, ' ').replace(/\s+/g, ' ').trim();
 const RANK = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY'];
 
@@ -17,7 +19,7 @@ export function shardReport({ summary, neu, prices }) {
     const lore = clean((neu.item(a.internalName)?.lore || []).join(' ')).split(/ ?You can /)[0].replace(new RegExp(`^${a.abilityName.replace(/[^\w ]/g, '.')} (I|1) `), '');
     list.push({ key, name: a.abilityName, shard: a.displayName, code: a.shardId || '', rarity: a.rarity, rank: RANK.indexOf(a.rarity), family: (a.family || []).join(', '), align: a.alignment || '',
       level, max: costs.length, have: Math.min(have, total), total, box, toNext, left, buy: Math.max(0, left - box), unit, order: p?.orderUnit ?? null,
-      cNext: unit == null || !left ? null : Math.max(0, toNext - box) * unit, cMax: unit == null || !left ? null : Math.max(0, left - box) * unit, text: lore, steps: costs });
+      cNext: unit == null || !left ? null : Math.max(0, toNext - box) * unit, cMax: unit == null || !left ? null : Math.max(0, left - box) * unit, text: $game(lore), steps: costs });
   }
   const open = list.filter((x) => x.left);
   return { list, total: list.length, maxed: list.length - open.length, started: list.filter((x) => x.level).length, levels: list.reduce((a, x) => a + x.level, 0), maxLevels: list.reduce((a, x) => a + x.max, 0),

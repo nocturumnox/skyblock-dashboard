@@ -1,4 +1,5 @@
 // Museum: donated vs missing items, cheapest museum XP first, and items you own but never donated.
+import { $t } from '../../public/i18n.js';
 export function museumReport({ museumResp, uuid, owned, neu, coster, limit = 50 }) {
   const m = neu.constants.museum || {};
   const member = museumResp?.members?.[uuid];
@@ -23,7 +24,7 @@ export function museumReport({ museumResp, uuid, owned, neu, coster, limit = 50 
       const have = pieces.filter((p) => owned.has(p));
       let cost = 0; let priced = true;
       for (const p of pieces) { if (owned.has(p)) continue; const c = coster.cost(p); if (!c.unit) { priced = false; break; } cost += c.unit; }
-      const name = isSet ? `${prettySet(id)} set` : neu.name(id);
+      const name = isSet ? $t`${prettySet(id)} set` : neu.name(id);
       const row = { id, name, category: cat, xp, stage: m.itemToStage?.[id] || null, isSet, pieces: pieces.length, piecesOwned: have.length,
         cost: priced ? cost : null, coinsPerXp: priced && xp ? cost / xp : null, firstPiece: pieces[0] };
       if (have.length === pieces.length) ownedNotDonated.push(row); else missing.push(row);

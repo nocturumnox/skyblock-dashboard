@@ -1,5 +1,6 @@
 // Pets: Pet Score (3 SkyBlock XP per point), missing pets ranked by coins per score, pets to level next, best held item.
 // Rules from the Fandom wiki "Pets" page: score per unique pet by best rarity (Common 1 … Mythic 6), +1 at max level.
+import { $t } from '../../public/i18n.js';
 export const RARITIES = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
 export const MF_MILESTONES = [10, 25, 50, 75, 100, 130, 175, 225, 275, 325, 375, 450, 500];
 export const PET_SCORE_XP = 3;
@@ -63,7 +64,7 @@ export function petsReport({ summary, neu, coster }) {
       const c = coster.cost(`${type};${i}`);
       if (!c?.unit) continue;
       const per = c.unit / gain;
-      if (!pick || per < pick.coinsPerScore) pick = { id: `${type};${i}`, type, name: `${pretty(type, pc)} Pet`, rarity: RARITIES[i], gain, unit: c.unit, method: c.method, coinsPerScore: per, owned: have ? have.tier : null };
+      if (!pick || per < pick.coinsPerScore) pick = { id: `${type};${i}`, type, name: $t`${pretty(type, pc)} Pet`, rarity: RARITIES[i], gain, unit: c.unit, method: c.method, coinsPerScore: per, owned: have ? have.tier : null };
     }
     if (pick) buy.push(pick);
   }
@@ -76,8 +77,8 @@ export function petsReport({ summary, neu, coster }) {
   const itemName = (id) => (id ? neu.item(id)?.name || id.replace(/^PET_ITEM_/, '').split('_').map((w) => w[0] + w.slice(1).toLowerCase()).join(' ') : null);
   const items = withLevels.filter((p) => p.active || p.level >= 50).sort((a, b) => (b.active - a.active) || (b.level - a.level)).slice(0, 8).map((p) => {
     let want = null; let why = '';
-    if (!p.maxed && p.skill) { want = `PET_ITEM_${p.skill}_SKILL_BOOST_EPIC`; why = `levels it faster (${p.skill.toLowerCase()} XP)`; }
-    else if (p.maxed && RARITIES.indexOf(p.tier) < 4) { want = 'PET_ITEM_TIER_BOOST'; why = 'one rarity higher, more Pet Score'; }
+    if (!p.maxed && p.skill) { want = `PET_ITEM_${p.skill}_SKILL_BOOST_EPIC`; why = $t`levels it faster (${p.skill.toLowerCase()} XP)`; }
+    else if (p.maxed && RARITIES.indexOf(p.tier) < 4) { want = 'PET_ITEM_TIER_BOOST'; why = $t`one rarity higher, more Pet Score`; }
     if (want && !neu.item(want)) want = null;
     const keep = !want || want === p.heldItem;
     const c = !keep ? coster.cost(want) : null;

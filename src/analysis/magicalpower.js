@@ -1,6 +1,7 @@
 // Magical Power optimizer: best Accessory Power for a goal, and the cheapest MP to buy next with the stat each buy adds.
 // Power stats and the multiplier formula are from the Fandom wiki (Accessory Powers, Power Stones, Magical Power pages).
 import fs from 'node:fs';
+import { $t } from '../../public/i18n.js';
 
 const POWERS = JSON.parse(fs.readFileSync(new URL('../data/powers.json', import.meta.url), 'utf8'));
 
@@ -67,7 +68,7 @@ export function magicalPowerReport({ summary, accessories, neu, coster, budget =
     const use = powers.find((p) => p.key === (bestOwned || best).key);
     let prev = mp;
     const gains = rows.map((r) => { const v = powerValue(use, g, r.mpAfter) - powerValue(use, g, prev); prev = r.mpAfter; return Math.round(v * 10) / 10; });
-    goals[g] = { ...GOALS[g], best, bestOwned, current, top: ranked.slice(0, 5), gains, usedPower: use.name };
+    goals[g] = { ...GOALS[g], label: $t(GOALS[g].label), best, bestOwned, current, top: ranked.slice(0, 5), gains, usedPower: use.name };
   }
 
   return {

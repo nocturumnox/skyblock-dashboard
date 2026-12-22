@@ -3,6 +3,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { $t, getLang, setLang } from '../public/i18n.js';
 import { loadConfig, saveConfig, publicConfig, setKeyRejected } from './config.js';
 import { ensureNeuRepo, loadNeu, NEU_DIR } from './sources/neu.js';
 import { loadPrices, buildPriceBook } from './sources/prices.js';
@@ -21,7 +22,7 @@ import { fromSkycrypt } from './analysis/skycrypt-adapter.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const PUBLIC = path.join(ROOT, 'public');
-let cfg = loadConfig();
+let cfg = loadConfig(); setLang(cfg.lang);
 let lastOwned = new Set();
 let neu = null; let neuError = null; let neuLoading = null;
 
@@ -63,7 +64,7 @@ async function getPrices(demo) {
   const live = await loadPrices(cfg);
   if (!demo || live.stats.bazaar || live.stats.lowestBin) return live;
   return buildPriceBook({ bazaar: demoBazaar(), lowestBin: DEMO_LOWEST_BIN, itemsResource: null,
-    warnings: ['live prices unreachable, showing offline sample prices'] });
+    warnings: [$t`live prices unreachable, showing offline sample prices`] });
 }
 
 // Hypixel first when a key is set; SkyCrypt (cached data, its own key) when there is no Hypixel key or it fails.
@@ -86,7 +87,7 @@ async function loadProfileData(uuid, wanted, n) {
       console.warn('[hypixel] falling back to SkyCrypt:', e.message);
     }
   }
-  if (!cfg.skycryptKey) throw Object.assign(new Error('No API key set. Add a Hypixel or SkyCrypt API key in Settings.'), { status: 401 });
+  if (!cfg.skycryptKey) throw Object.assign(new Error($t`No API key set. Add a Hypixel or SkyCrypt API key in Settings.`), { status: 401 });
   let stats = await getScStats(cfg, uuid);
   if (wanted && stats.profile_cute_name?.toLowerCase() !== wanted.toLowerCase()) {
     const p = (stats.profiles || []).find((x) => x.cute_name?.toLowerCase() === wanted.toLowerCase());
@@ -97,12 +98,12 @@ async function loadProfileData(uuid, wanted, n) {
     getScInventory(cfg, uuid, stats.profile_id).catch((e) => { console.warn('[skycrypt inventory]', e.message); return null; }),
   ]);
   const { profilesResp, museumResp } = fromSkycrypt({ stats, combined, inventory, uuid, neu: n });
-  return { profilesResp, museumResp, source: 'skycrypt', note: hypixelError ? `Hypixel key failed (${hypixelError}), showing SkyCrypt data.` : null };
+  return { profilesResp, museumResp, source: 'skycrypt', note: hypixelError ? $t`Hypixel key failed (${hypixelError}), showing SkyCrypt data.` : null };
 }
 
 const routes = {
   'GET /api/status': async () => ({ config: publicConfig(cfg), neu: neu ? { items: neu.items.size } : null, neuError, neuLoading: Boolean(neuLoading), lowestBin: lowestBinStatus() }),
-  'POST /api/config': async (req) => { cfg = saveConfig(await readBody(req)); return publicConfig(cfg); },
+  'POST /api/config': async (req) => { cfg = saveConfig(await readBody(req)); setLang(cfg.lang); return publicConfig(cfg); },
   'POST /api/refresh': async () => { invalidate(''); resetLowestBinState(); await getNeu(true); return { ok: true, items: neu.items.size }; },
   'GET /api/player': async (req, url) => {
     const q = url.searchParams.get('name') || cfg.username;
@@ -132,7 +133,7 @@ const routes = {
   'GET /api/item': async (req, url) => {
     const [n, prices] = await Promise.all([getNeu(), getPrices(url.searchParams.get('demo') === '1')]);
     const id = (url.searchParams.get('id') || '').toUpperCase();
-    if (!n.item(id) && !prices.buy(id)) throw Object.assign(new Error(`Unknown item ${id}`), { status: 404 });
+    if (!n.item(id) && !prices.buy(id)) throw Object.assign(new Error($t`Unknown item ${id}`), { status: 404 });
     return obtainInfo(id, n, prices, makeCoster(n, prices, lastOwned), { owned: lastOwned });
   },
   'GET /api/search': async (req, url) => {
@@ -163,7 +164,8 @@ const server = http.createServer(async (req, res) => {
   fs.readFile(p, (err, data) => {
     if (err) { res.writeHead(404); res.end('Not found'); return; }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
-    res.end(data);
+    // The page must know its language before the first script runs.
+    res.end(p.endsWith('.html') ? String(data).replace(/<html lang="\w+">/, `<html lang="${getLang()}">`) : data);
   });
 });
 

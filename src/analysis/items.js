@@ -1,4 +1,6 @@
 // The whole item list for the Items view: category, buy price, craft price, owned.
+import { $t } from '../../public/i18n.js';
+
 const NOT_ITEMS = /_(NPC|MONSTER|BOSS|MINIBOSS|SC|MAYOR|ANIMAL)$/;
 const WEAPON = /(SWORD|BOW|WAND|ARROW|DEPLOYABLE)$/; const TOOL = /(TOOL|HOE|PICKAXE|DRILL|AXE|SHOVEL|GAUNTLET|ROD|WATERING CAN|LASSO|NET)$/;
 
@@ -32,7 +34,7 @@ export function itemList({ neu, prices, coster, owned = new Set() }) {
       : cat === 'Pets' ? petNames[base] || it.name.replace(/^\[Lvl[^\]]*\] */, '') : it.name).replace(/^[^\w"'(\[]+/, '').trim();
     const b = prices.buy(it.id) || (a ? prices.buy(a.bazaarName) : cat === 'Enchants' ? prices.buy(`ENCHANTMENT_${base}_${lv}`) : null);
     const make = it.recipes.length || neu.npcSells.has(it.id) ? coster.cost(it.id).options.filter((o) => o.unit > 0 && !['bazaar', 'ah'].includes(o.method)).sort((x, y) => x.unit - y.unit)[0] : null;
-    out.push([it.id, name, it.rarity || '', cat, b ? Math.round(b.unit) : 0, b ? (b.source === 'ah' ? 'ah' : 'bz') : '', make ? Math.round(make.unit) : 0, make ? (make.method === 'npc' ? 'npc' : 'cr') : '', owned.has(it.id) ? 1 : 0]);
+    out.push([it.id, name, it.rarity || '', $t(cat), b ? Math.round(b.unit) : 0, b ? (b.source === 'ah' ? 'ah' : 'bz') : '', make ? Math.round(make.unit) : 0, make ? (make.method === 'npc' ? 'npc' : 'cr') : '', owned.has(it.id) ? 1 : 0]);
   }
   return out.sort((x, y) => x[1].localeCompare(y[1]));
 }

@@ -53,6 +53,22 @@ def port():
         return 7420
 
 
+def german():
+    """Same rule as src/config.js: the saved language, else the system's."""
+    try:
+        with open(CONFIG_FILE) as f:
+            lang = json.load(f).get("lang")
+    except (OSError, ValueError, AttributeError):
+        lang = None
+    if lang in ("de", "en"):
+        return lang == "de"
+    return (os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or "").lower().startswith("de")
+
+
+def T(de, en):
+    return de if german() else en
+
+
 def find_node():
     """node from PATH, or the usual places a launcher started from rofi does not have in PATH."""
     n = shutil.which("node")
@@ -96,7 +112,7 @@ class PlannerWindow(Gtk.ApplicationWindow):
         lp = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
         t = Gtk.Label(label="SkyBlock Planner"); t.get_style_context().add_class("sbp-title")
         self.spinner = Gtk.Spinner(); self.spinner.start()
-        self.status = Gtk.Label(label="Starting…"); self.status.get_style_context().add_class("sbp-muted")
+        self.status = Gtk.Label(label=T("Startet …", "Starting…")); self.status.get_style_context().add_class("sbp-muted")
         self.status.set_line_wrap(True); self.status.set_justify(Gtk.Justification.CENTER); self.status.set_selectable(True)
         for w in (t, self.spinner, self.status):
             lp.pack_start(w, False, False, 0)
@@ -128,11 +144,13 @@ class PlannerWindow(Gtk.ApplicationWindow):
             return False
         node = find_node()
         if not node:
-            self.fail("Node.js was not found. Install Node.js 20 or newer (pacman -S nodejs) and open the app again.")
+            self.fail(T("Node.js wurde nicht gefunden. Installiere Node.js 20 oder neuer (pacman -S nodejs) und öffne die App noch einmal.",
+                        "Node.js was not found. Install Node.js 20 or newer (pacman -S nodejs) and open the app again."))
             return False
         os.makedirs(os.path.dirname(SERVER_LOG), exist_ok=True)
         log = open(SERVER_LOG, "ab")
-        self.status.set_text("Starting the planner… (the first start downloads item data, about 30 s)")
+        self.status.set_text(T("Der Planner startet … (beim ersten Mal werden Item-Daten geladen, etwa 30 s)",
+                               "Starting the planner… (the first start downloads item data, about 30 s)"))
         self.server = subprocess.Popen([node, os.path.join(APP_DIR, "src", "server.js")], cwd=APP_DIR,
                                        stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                        start_new_session=True)
@@ -144,11 +162,11 @@ class PlannerWindow(Gtk.ApplicationWindow):
             self.open_ui()
             return False
         if self.server and self.server.poll() is not None:
-            self.fail(f"The planner server stopped (exit {self.server.returncode}). Details: {SERVER_LOG}")
+            self.fail(T("Der Planner-Server wurde beendet", "The planner server stopped") + f" (exit {self.server.returncode}). Details: {SERVER_LOG}")
             return False
         self.tries += 1
         if self.tries > 480:      # 2 min
-            self.fail(f"The planner server did not answer on {self.url}. Details: {SERVER_LOG}")
+            self.fail(T(f"Der Planner-Server antwortet nicht auf {self.url}.", f"The planner server did not answer on {self.url}.") + f" Details: {SERVER_LOG}")
             return False
         return True
 
@@ -181,7 +199,7 @@ class PlannerWindow(Gtk.ApplicationWindow):
 
     def on_load_failed(self, web, ev, uri, err):
         if uri.startswith(self.url) and not err.matches(WebKit2.NetworkError.quark(), WebKit2.NetworkError.CANCELLED):
-            self.fail(f"Could not load {uri}: {err.message}")
+            self.fail(T("Konnte nicht geladen werden", "Could not load") + f" {uri}: {err.message}")
             self.stack.set_visible_child_name("loading")
         return False
 

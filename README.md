@@ -6,13 +6,13 @@ A Linux desktop app that reads your Hypixel SkyBlock profile and shows what to u
 
 - Runs on your computer. Your API key and Minecraft name are saved in `~/.config/skyblock-dashboard`, not in this folder.
 - No `npm install`: the app has no Node dependencies.
-- The app itself is in German, item and stat names are in English.
+- Complete in English and German. Switch at the bottom of the window or in Settings. Item, stat and place names stay as they are in the game.
 
 All screenshots show the built-in demo profile. You can open it without an API key: `skyblock-planner --demo`.
 
 ## What it does
 
-### Übersicht (overview)
+### Overview
 
 Your SkyBlock level next to the highest level possible right now (626, checked December 2026), coins, skill average, Magical Power, Catacombs and attributes, with the change over the last week. Below that: the best next step in every area, and progress for skills, slayers, trees, dungeon classes and collections.
 
@@ -48,7 +48,7 @@ Which pet and attributes fit leveling, farming, coins and more, what you already
 
 ![Farming loadout with one missing attribute](docs/screenshots/loadouts.png)
 
-### Merkzettel (shopping list)
+### List
 
 Everything you ticked, grouped by Bazaar, Auction House, crafting and NPC, with the total against your budget. Ticks, corrections and your budget are saved per profile.
 
@@ -56,7 +56,7 @@ Everything you ticked, grouped by Bazaar, Auction House, crafting and NPC, with 
 
 ### Keyboard
 
-`1` to `7` switch areas, `/` searches, the arrow keys move through rows, `M` puts the selected row on the shopping list, `R` reloads. In the window, Ctrl +/- zooms and Ctrl+Q quits.
+`1` to `7` switch areas, `/` searches, the arrow keys move through rows, `M` puts the selected row on the list, `R` reloads. In the window, Ctrl +/- zooms and Ctrl+Q quits.
 
 ## Install
 
@@ -86,7 +86,7 @@ Without the window, `npm run server` serves the app at http://127.0.0.1:7420.
    https://developer.hypixel.net/dashboard in your browser. Make a new key there and paste it in Settings; the app never
    renews keys by itself. If Hypixel approves a personal key, set **Key type** to "does not expire".
 2. Click the button at the top right, paste the key and type your Minecraft name.
-3. Press **Speichern und laden**.
+3. Press **Save and load**.
 4. In game, turn on every API setting (SkyBlock Menu → Settings → API Settings), or inventory, bank, museum and accessories stay hidden.
 
 ## Config and cache
@@ -106,13 +106,17 @@ npm test                                         # unit tests
 SBD_NEU_DIR=~/.cache/skyblock-dashboard/neu-repo npm test   # plus full analysis tests against the item repo
 ```
 
+## Languages
+
+Texts are written in the code as ``$t`…` `` and translated in `public/lang/en.js` (German → English) and `public/lang/de.js` (English → German). `public/lang/game.js` translates the game's own perk and attribute descriptions. `npm test` fails when a text is missing in one language. New descriptions from a game update stay English until they are added.
+
 ## Editing the progression ladders
 
 `src/data/ladders.json` lists each gear ladder in order (item IDs from the NEU repo). Add or reorder tiers there; requirements, stats, prices and recipes are filled in automatically.
 
 ## Older views
 
-Settings → "Alte Ansichten öffnen" opens the first version of the app, in English:
+Settings → **Open older views** shows the first version of the app:
 
 - **SkyBlock XP**: how much XP is left to the maximum level, the best next steps ranked by XP per coin, and where your XP comes from.
 - **Gear progression**: rod, armor, equipment and tool ladders for fishing, mining, farming, foraging and combat. What you own, what's next, the cheapest route (Bazaar, Auction House, NPC, craft or forge) and whether you meet the requirements.

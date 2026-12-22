@@ -1,6 +1,8 @@
 // Garden: level, crop milestones, plots, visitors and Composter upgrades.
 // Tables come from NEU constants/garden.json. SkyBlock XP rules (Fandom "SkyBlock Levels/Tasks"):
 // +10 per Garden level, +1 per crop milestone, +5 per plot, +1 per crop upgrade, +3 per unique-visitor milestone.
+import { $t } from '../../public/i18n.js';
+
 const CROP_KEYS = {
   WHEAT: ['WHEAT'], CARROT: ['CARROT_ITEM'], POTATO: ['POTATO_ITEM'], MELON: ['MELON', 'MELON_SLICE'], PUMPKIN: ['PUMPKIN'],
   SUGAR_CANE: ['SUGAR_CANE'], COCOA_BEANS: ['INK_SACK:3', 'COCOA_BEANS'], CACTUS: ['CACTUS'], MUSHROOM: ['MUSHROOM_COLLECTION'],
@@ -74,7 +76,7 @@ export function gardenReport({ gardenResp, summary, neu, coster }) {
       const parts = Object.entries(next.items || {}).map(([id, n]) => { const c = coster.cost(id.toUpperCase()); return c?.unit ? c.unit * n : null; });
       unit = parts.every((x) => x != null) ? parts.reduce((a, b) => a + b, 0) : null;
     }
-    return { key: k, name: COMPOSTER_NAMES[k], tier, max, gives: COMPOSTER_GIVES[k],
+    return { key: k, name: COMPOSTER_NAMES[k], tier, max, gives: $t(COMPOSTER_GIVES[k]),
       next: next ? { copper: next.copper, items: Object.entries(next.items || {}).map(([id, n]) => ({ id: id.toUpperCase(), name: neu.item(id.toUpperCase())?.name || words(id), count: n })), unit } : null };
   });
   const firstOpen = composter.find((c) => c.next);

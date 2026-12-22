@@ -1,0 +1,105 @@
++{0} MP
++{0} Pet Score
++{0} XP
+1 Token
+Accessories
+Accessory
+Backwater Bayou, Fishing 5.
+Bazaar: {0}
+Bestiary
+Boss
+Budget {0}
+Catacombs
+Catacombs {0}
+Coins
+Collection
+Collections (XP)
+Combat Wisdom.
+Combat {0}
+Crit Damage
+Dungeons
+Dungeons F5.
+Enchants
+Enderman Slayer 5.
+Fairy Souls
+Fairy Souls (XP)
+Farming
+Farming 35.
+Farming 40.
+Farming 50.
+Filter
+Fishing
+Fishing 13.
+Fishing 17.
+Fishing 27.
+Fishing 30.
+Fishing 36.
+Fishing Wisdom.
+Floor
+Floor {0}
+Floors
+Foraging
+Galatea.
+Garden
+Gemstones
+Heart of the Mountain
+Hypixel
+Item
+Items
+Kills
+Level
+Level {0}
+Level {0}{1}
+Loadouts
+MP
+Magical Power
+Magical Power +{0}
+Magical Power {0}
+Mana
+Mayor
+Mining
+Minion
+Minions
+Minions (XP)
+Minions · {0}
+Minister
+Museum
+Name
+Perk
+Perks
+Pests
+Pet
+Pet Score
+Pet {0}
+Pets
+Power
+Recombobulator
+Rod of Champions, Fishing 15.
+Rod of Legends, Fishing 20.
+Runs
+Score
+Sea Creatures
+Shard
+Shards
+Skill
+Skills
+SkyCrypt
+Slayer
+Stats
+Status
+Tank
+Tier {0}
+Token
+Tokens of the Mountain
+Upgrade
+Wiki
+Wiki ↗
+XP
+{0} / {1} XP
+{0} Shard, {1} / {2}
+{0} Tier {1}{2}
+{0} Tokens
+{0} · +{1} MP{2}
+{0}, Level {1}{2}
+{0}: Level {1}
+· Compost: {0}

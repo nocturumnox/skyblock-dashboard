@@ -1,4 +1,5 @@
 // Slayer + Dungeons: what the next level costs in bosses / runs and SkyBlock XP.
+import { $t } from '../../public/i18n.js';
 import { slayerLevelXp, catacombsLevelXp, classLevelXp, floorXp, masterFloorXp } from '../data/sbxp.js';
 
 const NAMES = { zombie: 'Revenant Horror', spider: 'Tarantula Broodfather', wolf: 'Sven Packmaster', enderman: 'Voidgloom Seraph', blaze: 'Inferno Demonlord', vampire: 'Riftstalker Bloodfiend' };
@@ -22,7 +23,7 @@ export function slayerReport({ summary, neu }) {
       options.push({ tier: t, bosses: n, coins: key === 'vampire' ? null : n * (costs[t - 1] || 0) });
     }
     rows.push({ key, name: NAMES[key], level: s.level, xp: s.xp, xpToNext: s.xpToNext, maxed: s.maxed,
-      sbXpNext: slayerLevelXp[s.level + 1] ?? null, options, where: UNLOCK[key] });
+      sbXpNext: slayerLevelXp[s.level + 1] ?? null, options, where: $t(UNLOCK[key]) });
   }
   return rows;
 }

@@ -1,5 +1,6 @@
 // Gear ladders per area: what you have, what's next, how to get it.
 import fs from 'node:fs';
+import { $t } from '../../public/i18n.js';
 const ladders = JSON.parse(fs.readFileSync(new URL('../data/ladders.json', import.meta.url), 'utf8'));
 import { obtainInfo } from './obtain.js';
 import { checkRequirement } from './requirements.js';
@@ -10,14 +11,14 @@ export function gearReport({ summary, owned, neu, prices, coster }) {
   const areas = [];
   for (const [key, area] of Object.entries(ladders)) {
     const skill = summary.skills[area.skill];
-    const out = { key, title: area.title, skill: skill ? { name: area.skill, ...skill } : null, ladders: [] };
+    const out = { key, title: $t(area.title), skill: skill ? { name: area.skill, ...skill } : null, ladders: [] };
     for (const l of area.ladders) {
       let bestIdx = -1;
       const tiers = l.tiers.map((t, idx) => {
         const ids = tierIds(t);
         const have = ids.filter((id) => owned.has(id));
         if (have.length) bestIdx = idx;
-        return { idx, label: t.label || neu.name(ids[0]), note: t.note || null, ids, ownedPieces: have.length, pieces: ids.length };
+        return { idx, label: t.label || neu.name(ids[0]), note: t.note ? $t(t.note) : null, ids, ownedPieces: have.length, pieces: ids.length };
       });
       const next = [];
       for (let i = Math.max(0, bestIdx); i < tiers.length && next.length < 2; i++) {
@@ -34,10 +35,10 @@ export function gearReport({ summary, owned, neu, prices, coster }) {
         const locked = pieces.some((p) => p.requirementChecks.some((r) => r.met === false));
         next.push({ ...t, missing: pieces, totalCost: total, unpriced, locked });
       }
-      out.ladders.push({ key: l.key, title: l.title, current: bestIdx >= 0 ? tiers[bestIdx] : null, tiers, next });
+      out.ladders.push({ key: l.key, title: $t(l.title), current: bestIdx >= 0 ? tiers[bestIdx] : null, tiers, next });
     }
     if (area.options) {
-      out.options = { title: area.options.title, items: area.options.ids.map((id) => ({ ...obtainInfo(id, neu, prices, coster), owned: owned.has(id) })) };
+      out.options = { title: $t(area.options.title), items: area.options.ids.map((id) => ({ ...obtainInfo(id, neu, prices, coster), owned: owned.has(id) })) };
     }
     areas.push(out);
   }

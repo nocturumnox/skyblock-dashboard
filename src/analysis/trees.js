@@ -1,4 +1,5 @@
 // Heart of the Mountain and Heart of the Forest: tier, currencies, every perk, and what to level next with what you have.
+import { $t, $game } from '../../public/i18n.js';
 import { evalLisp } from '../lib/lisp.js';
 import { levelFromXp } from '../lib/levels.js';
 import { HOTF_COST, WEIGHT, PERK_STATS, TIER_SBXP, HOW } from '../data/trees.js';
@@ -22,7 +23,7 @@ export const currencyOf = (p, level) => { const c = evalLisp(p.powder, env(p, le
 export function perkText(p, level, tier) {
   const lines = (p.lore || []).map((l) => (typeof l === 'string' ? l : !l?.onlyIf || evalLisp(l.onlyIf, env(p, level, tier)) ? l?.text || '' : ''));
   const text = lines.map(strip).filter((l) => l && !/^(Pickaxe|Axe) Ability:/.test(l)).join(' ');
-  return text.replace(/\{(\w+)\}/g, (m, k) => { const v = perkValue(p, k === 'stats' ? 'stat' : k, level, tier); return v == null ? '?' : typeof v === 'number' ? String(Math.round(v * 100) / 100) : v; });
+  return $game(text.replace(/\{(\w+)\}/g, (m, k) => { const v = perkValue(p, k === 'stats' ? 'stat' : k, level, tier); return v == null ? '?' : typeof v === 'number' ? String(Math.round(v * 100) / 100) : v; }));
 }
 
 /** Levels of numeric nodes; perks switched off in the menu are listed in `off`. */
@@ -81,7 +82,7 @@ export function treeReport({ id, short, name, layout, xpTable, xp, nodes, money,
     .sort((a, b) => b.weight / b.cost - a.weight / a.cost).slice(0, 5);
 
   return {
-    id, short, name, tier, maxTier, xp: xp || 0, progress: L.progress, xpToNext: L.xpToNext, maxed: L.maxed, how: HOW[id],
+    id, short, name, tier, maxTier, xp: xp || 0, progress: L.progress, xpToNext: L.xpToNext, maxed: L.maxed, how: $t(HOW[id]),
     nextSbXp: L.maxed ? 0 : TIER_SBXP[tier] || 0, tokens,
     money: Object.entries(money).map(([k, v]) => ({ id: k, name: NAMES[k], have: v.have, total: v.total })),
     perks, levels: perks.reduce((a, p) => a + p.level, 0), maxLevels: perks.reduce((a, p) => a + p.max, 0), maxedPerks: perks.filter((p) => p.level >= p.max).length,

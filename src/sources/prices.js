@@ -1,20 +1,21 @@
 // Prices: Bazaar (Hypixel), AH lowest BIN (see lowestbin.js for the feeds and fallbacks), NPC sell (Hypixel items resource).
+import { $t } from '../../public/i18n.js';
 import { getBazaar, getItemsResource } from './hypixel.js';
 import { loadLowestBin } from './lowestbin.js';
 
-const ago = (t) => { const m = Math.round((Date.now() - t) / 60_000); return m < 90 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; };
+const ago = (t) => { const m = Math.round((Date.now() - t) / 60_000); return m < 90 ? $t`${m} min ago` : $t`${Math.round(m / 60)} h ago`; };
 
 export async function loadPrices(cfg) {
   const warnings = [];
   const [bz, bin, items] = await Promise.all([
-    getBazaar().catch((e) => { warnings.push(`Bazaar: ${e.message}`); return null; }),
+    getBazaar().catch((e) => { warnings.push($t`Bazaar: ${e.message}`); return null; }),
     loadLowestBin(cfg).then((r) => {
       // Only complain when it changes what you see: no live AH prices at all.
-      if (!r.source) warnings.push(`AH prices unavailable (${r.failures.join(', ')}). Items only sold on the AH show no price.`);
-      else if (r.stale) warnings.push(`AH prices are from ${ago(r.updated)} (live feeds down: ${r.failures.join(', ')})`);
+      if (!r.source) warnings.push($t`AH prices unavailable (${r.failures.join(', ')}). Items only sold on the AH show no price.`);
+      else if (r.stale) warnings.push($t`AH prices are from ${ago(r.updated)} (live feeds down: ${r.failures.join(', ')})`);
       return r.data;
     }),
-    getItemsResource().catch((e) => { warnings.push(`Items resource: ${e.message}`); return null; }),
+    getItemsResource().catch((e) => { warnings.push($t`Items resource: ${e.message}`); return null; }),
   ]);
   return buildPriceBook({ bazaar: bz, lowestBin: bin, itemsResource: items, warnings });
 }

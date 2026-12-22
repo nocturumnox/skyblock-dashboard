@@ -22,6 +22,7 @@ const DEFAULTS = {
   skycryptKey: '',       // SkyCrypt API key (sky.shiiyu.moe/dashboard/developer); used when no Hypixel key works
   skycryptUrl: 'https://api.shiiyu.moe/api',
   username: '',          // default Minecraft name to load
+  lang: '',              // 'de' or 'en'; empty = German on a German system, otherwise English
   profile: '',           // profile cute name (e.g. "Apple"); empty = selected profile
   port: 7420,
   mpBudget: 0,           // coins to spend on Magical Power; 0 = purse + bank
@@ -38,6 +39,7 @@ export function loadConfig() {
   try { file = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')); } catch { /* first run */ }
   const cfg = { ...DEFAULTS, ...file };
   delete cfg.targetLevel; delete cfg.targetDays; // goal settings from older versions
+  if (!['de', 'en'].includes(cfg.lang)) cfg.lang = /^de/i.test(process.env.LC_ALL || process.env.LC_MESSAGES || process.env.LANG || '') ? 'de' : 'en';
   if (process.env.HYPIXEL_API_KEY) { cfg.apiKey = process.env.HYPIXEL_API_KEY; cfg.apiKeyFromEnv = true; }
   if (process.env.SKYCRYPT_API_KEY) cfg.skycryptKey = process.env.SKYCRYPT_API_KEY;
   if (process.env.SBD_PORT) cfg.port = Number(process.env.SBD_PORT);
@@ -56,7 +58,7 @@ function writeConfig(update) {
 export function saveConfig(patch, now = new Date()) {
   return writeConfig((cur) => {
     if (patch.apiKey && patch.apiKey !== cur.apiKey) { cur.apiKeySavedAt = now.toISOString(); cur.apiKeyRejectedAt = null; }
-    const allowed = ['apiKey', 'skycryptKey', 'username', 'profile', 'lowestBinUrl', 'apiKeyTtlHours', 'mpBudget', 'commissionsPerDay'];
+    const allowed = ['apiKey', 'skycryptKey', 'username', 'lang', 'profile', 'lowestBinUrl', 'apiKeyTtlHours', 'mpBudget', 'commissionsPerDay'];
     for (const k of allowed) if (k in patch) cur[k] = patch[k];
   });
 }

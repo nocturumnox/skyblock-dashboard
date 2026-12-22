@@ -5,6 +5,7 @@
 //  - look up a player only when asked, cache each response for at least 5 minutes, keep data at most 30 days;
 //  - show "Data from SkyCrypt" with a link wherever the data is shown, and say we are not affiliated.
 // The data comes in SkyCrypt's processed format; analysis/skycrypt-adapter.js turns it into Hypixel's shape.
+import { $t } from '../../public/i18n.js';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { getJson, HttpError } from './http.js';
@@ -15,18 +16,18 @@ export const SKYCRYPT_DEFAULT_URL = 'https://api.shiiyu.moe/api';
 const TTL = 5 * 60_000;
 
 async function sc(cfg, p) {
-  if (!cfg.skycryptKey) throw new HttpError('No SkyCrypt API key set. Add one in Settings.', 401, 'skycrypt');
+  if (!cfg.skycryptKey) throw new HttpError($t`No SkyCrypt API key set. Add one in Settings.`, 401, 'skycrypt');
   const base = (cfg.skycryptUrl || SKYCRYPT_DEFAULT_URL).replace(/\/+$/, '');
   try {
     return await getJson(base + p, { headers: { 'x-api-key': cfg.skycryptKey }, timeoutMs: 30000 });
   } catch (e) {
     const msg = String(e.message || '');
     if (e.code === 'NOT_CACHED' || (e.status === 404 && /cached/i.test(msg))) {
-      e.message = 'SkyCrypt has no cached data for this player yet. Open your profile once on sky.shiiyu.moe, then load again.';
+      e.message = $t`SkyCrypt has no cached data for this player yet. Open your profile once on sky.shiiyu.moe, then load again.`;
     } else if (e.status === 401) {
-      e.message = `SkyCrypt rejected the API key (${msg}). Check it in Settings.`;
+      e.message = $t`SkyCrypt rejected the API key (${msg}). Check it in Settings.`;
     } else if (e.status === 429) {
-      e.message = 'SkyCrypt rate limit reached for this key. Wait a few minutes.';
+      e.message = $t`SkyCrypt rate limit reached for this key. Wait a few minutes.`;
     }
     throw e;
   }

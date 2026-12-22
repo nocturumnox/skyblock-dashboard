@@ -38,7 +38,7 @@ test('gains are the difference to what is already on the item', () => {
   const p = run();
   assert.equal(row(p, /^ench-.*HARVESTING-6/).g, 12.5);
   const ref = row(p, /^reforge-/);
-  assert.equal(ref.g, 4); assert.equal(ref.c, 201_000); assert.match(ref.t, /Ersetzt Blessed/);
+  assert.equal(ref.g, 4); assert.equal(ref.c, 201_000); assert.match(ref.t, /Replaces Blessed/);
 });
 
 test('attributes go to level V first, minus shards already used or stored', () => {
