@@ -77,7 +77,7 @@ export function makeAreas(h) {
     const cls = dg.classes; const cAvg = cls.length ? cls.reduce((a, c) => a + c.level, 0) / 5 : 0; const cat = Object.fromEntries(d.breakdown.categories.map((c) => [c.key, c]));
     const mus = (d.museum?.categories || []).filter((c) => c.key !== 'special'); const musAll = mus.reduce((a, c) => a + c.total, 0); const g = d.garden;
     return `<div class="dash" data-sc="m"><div class="stats">
-      ${statCard('SkyBlock-Level', num(s.sbLevel), `${bar((s.sbXp % 100) / 100)}${delta('sbXp', (v) => `${num(v)} XP`) || `${num(100 - (s.sbXp % 100))} XP bis ${s.sbLevel + 1}`}`)}
+      ${statCard('SkyBlock-Level', `${num(s.sbLevel)}<small> / ${num(d.plan.maxLevel)}</small>`, `${bar(s.sbXp / d.plan.maxXp)}${delta('sbXp', (v) => `${num(v)} XP`) || `${num(100 - (s.sbXp % 100))} XP bis ${s.sbLevel + 1}`}`)}
       ${statCard('Coins', fmt((s.purse || 0) + (s.bank || 0)), delta('coins', fmt) || (s.bank == null ? 'Bank nicht sichtbar' : `davon Bank ${fmt(s.bank)}`))}
       ${statCard('Skill-Schnitt', num(Math.round(avg * 10) / 10), delta('skillAvg') || `${sk.filter((x) => x.level >= x.max).length} von ${sk.length} auf Maximum`)}
       ${statCard('Magical Power', num(s.magicalPower), delta('mp') || `${d.accessories.ownedCount} Accessories`)}

@@ -80,3 +80,4 @@ dialog ol{margin:14px 0 18px;padding-left:22px;display:flex;flex-direction:colum
 @media(max-width:1180px){.dash .stats{grid-template-columns:repeat(3,minmax(0,1fr))}.dcols{grid-template-columns:1fr 1fr}.head nav.switch{order:3;flex:1 1 100%}.switch a{flex:1;justify-content:center;padding:0 6px}}
 @media(max-width:760px){.dash .stats,.stats{grid-template-columns:1fr 1fr}.dcols{grid-template-columns:minmax(0,1fr)}.switch{overflow-x:auto}.switch a{flex:none;padding:0 14px}.tree{gap:3px}.pk b{font-size:9px}.pk{min-height:44px;padding:2px}.pk span{display:none}}
 @media(max-width:760px){#det .card{overflow-x:auto}#det .t{font-size:13px}}
+.stat .v small{font-size:.6em;font-weight:600;color:var(--muted)}

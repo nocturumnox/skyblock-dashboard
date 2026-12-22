@@ -111,7 +111,7 @@ const routes = {
       const [n, prices, collectionsResource, electionResp] = await Promise.all([getNeu(), getPrices(true), getCollectionsResource().catch(() => null), getElection().catch(() => demoElection())]);
       const out = analyze({ profilesResp: demoProfiles(), museumResp: demoMuseum(), gardenResp: demoGarden(), electionResp, uuid: DEMO_UUID, name: 'Demo', wantedProfile: '', neu: n, prices, collectionsResource, cfg });
       out.summary.demo = true;
-      out.history = historyReport(demoHistory(snapshotOf(out)), cfg); // sample history, never saved
+      out.history = historyReport(demoHistory(snapshotOf(out))); // sample history, never saved
       rememberOwned(demoProfiles(), DEMO_UUID, '', n);
       return out;
     }
@@ -119,7 +119,7 @@ const routes = {
     const [n, prices, collectionsResource, electionResp] = await Promise.all([getNeu(), loadPrices(cfg), getCollectionsResource().catch(() => null), getElection().catch((e) => { console.warn('[election]', e.message); return null; })]);
     const { profilesResp, museumResp, gardenResp = null, source, note } = await loadProfileData(uuid, wanted, n);
     const out = analyze({ profilesResp, museumResp, gardenResp, electionResp, uuid, name, wantedProfile: wanted, neu: n, prices, collectionsResource, cfg });
-    try { out.history = historyReport(saveSnapshot(uuid, out.summary.profileId, snapshotOf(out)), cfg); } catch (e) { console.warn('[history]', e.message); out.history = historyReport([], cfg); }
+    try { out.history = historyReport(saveSnapshot(uuid, out.summary.profileId, snapshotOf(out))); } catch (e) { console.warn('[history]', e.message); out.history = historyReport([]); }
     out.summary.source = source;
     if (note) out.summary.sourceNote = note;
     rememberOwned(profilesResp, uuid, wanted, n);

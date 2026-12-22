@@ -71,7 +71,7 @@ test('SkyCrypt data runs through the full analysis', { skip: !hasNeu && 'set SBD
   assert.ok(!museumResp.members[UUID].items.HYPERION, 'missing placeholder ignored');
 
   const prices = buildPriceBook({ bazaar: makeBazaar(), lowestBin: LOWEST_BIN, itemsResource: null });
-  const out = analyze({ profilesResp, museumResp, uuid: UUID, name: 'Tester', neu, prices, collectionsResource: null, cfg: { targetLevel: 200, targetDays: 30 } });
+  const out = analyze({ profilesResp, museumResp, uuid: UUID, name: 'Tester', neu, prices, collectionsResource: null, cfg: {} });
   assert.equal(out.summary.sbLevel, 123);
   assert.equal(out.summary.bank, 50_000_000);
   assert.equal(out.summary.caps.farming, 55);

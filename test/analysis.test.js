@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { MAX_SB_XP } from '../src/data/sbxp.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { decodeInventory } from '../src/lib/nbt.js';
@@ -36,10 +37,10 @@ test('full analysis on a fake profile', { skip: !hasNeu && 'set SBD_NEU_DIR to a
   const neu = await loadNeu(NEU);
   const prices = buildPriceBook({ bazaar: makeBazaar(), lowestBin: LOWEST_BIN, itemsResource: null });
   const out = analyze({ profilesResp: makeProfiles(), uuid: UUID, name: 'Tester', neu, prices, collectionsResource: null,
-    cfg: { targetLevel: 200, targetDays: 30 } });
+    cfg: {} });
 
   assert.equal(out.summary.sbLevel, 123);
-  assert.equal(out.plan.gapXp, 20000 - 12345);
+  assert.equal(out.plan.gapXp, MAX_SB_XP - 12345);
   const fishing = out.gear.find((a) => a.key === 'fishing');
   const rod = fishing.ladders.find((l) => l.key === 'water_rod');
   assert.equal(rod.current.label, 'Rod of Champions');
@@ -73,7 +74,7 @@ test('demo profile: museum, slayers, owned upgrade ingredient is free', { skip: 
   const neu = await loadNeu(NEU);
   const prices = buildPriceBook({ bazaar: demo.demoBazaar(), lowestBin: demo.DEMO_LOWEST_BIN, itemsResource: null });
   const out = analyze({ profilesResp: demo.demoProfiles(), museumResp: demo.demoMuseum(), uuid: demo.DEMO_UUID, name: 'Demo', neu, prices,
-    collectionsResource: null, cfg: { targetLevel: 200, targetDays: 30 } });
+    collectionsResource: null, cfg: {} });
   // Owns Rod of Legends → Rod of the Sea craft = 4 fins + 4 teeth only.
   const rod = out.gear.find((a) => a.key === 'fishing').ladders.find((l) => l.key === 'water_rod').next[0].missing[0];
   assert.equal(rod.id, 'ROD_OF_THE_SEA');

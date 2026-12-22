@@ -24,8 +24,6 @@ const DEFAULTS = {
   username: '',          // default Minecraft name to load
   profile: '',           // profile cute name (e.g. "Apple"); empty = selected profile
   port: 7420,
-  targetLevel: 200,
-  targetDays: 30,
   mpBudget: 0,           // coins to spend on Magical Power; 0 = purse + bank
   commissionsPerDay: 15, // for the Heart of the Mountain time estimate
   lowestBinUrl: 'https://moulberry.codes/lowestbin.json',          // tried first
@@ -39,6 +37,7 @@ export function loadConfig() {
   let file = {};
   try { file = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')); } catch { /* first run */ }
   const cfg = { ...DEFAULTS, ...file };
+  delete cfg.targetLevel; delete cfg.targetDays; // goal settings from older versions
   if (process.env.HYPIXEL_API_KEY) { cfg.apiKey = process.env.HYPIXEL_API_KEY; cfg.apiKeyFromEnv = true; }
   if (process.env.SKYCRYPT_API_KEY) cfg.skycryptKey = process.env.SKYCRYPT_API_KEY;
   if (process.env.SBD_PORT) cfg.port = Number(process.env.SBD_PORT);
@@ -57,7 +56,7 @@ function writeConfig(update) {
 export function saveConfig(patch, now = new Date()) {
   return writeConfig((cur) => {
     if (patch.apiKey && patch.apiKey !== cur.apiKey) { cur.apiKeySavedAt = now.toISOString(); cur.apiKeyRejectedAt = null; }
-    const allowed = ['apiKey', 'skycryptKey', 'username', 'profile', 'targetLevel', 'targetDays', 'lowestBinUrl', 'apiKeyTtlHours', 'mpBudget', 'commissionsPerDay'];
+    const allowed = ['apiKey', 'skycryptKey', 'username', 'profile', 'lowestBinUrl', 'apiKeyTtlHours', 'mpBudget', 'commissionsPerDay'];
     for (const k of allowed) if (k in patch) cur[k] = patch[k];
   });
 }

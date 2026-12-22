@@ -1,12 +1,11 @@
-// The "path to level 200" plan: XP gap, daily pace, today's ranked actions, gaps and next upgrade per area.
-import { skillLevelXp } from '../data/sbxp.js';
+// The SkyBlock XP plan: XP left to the maximum level, ranked next actions, gaps and next upgrade per area.
+import { skillLevelXp, MAX_SB_XP } from '../data/sbxp.js';
 
 const title = (s) => s.charAt(0) + s.slice(1).toLowerCase();
 
-export function buildPlan({ summary, cfg, breakdown, accessories, minions, collections, gear, museum, slayers, dungeons, maxSouls = 295 }) {
-  const targetXp = cfg.targetLevel * 100;
-  const gap = Math.max(0, targetXp - summary.sbXp);
-  const perDay = gap / cfg.targetDays;
+export function buildPlan({ summary, breakdown, accessories, minions, collections, gear, museum, slayers, dungeons, maxSouls = 295 }) {
+  const maxXp = Math.max(MAX_SB_XP, summary.sbXp);
+  const gap = maxXp - summary.sbXp;
   const budget = (summary.purse || 0) + (summary.bank || 0);
 
   // Everything you can buy for XP, cheapest coins/XP first.
@@ -27,11 +26,11 @@ export function buildPlan({ summary, cfg, breakdown, accessories, minions, colle
   const collectionSteps = collections.closest.slice(0, 10).map((c) => ({ kind: 'collection', label: `${c.name} collection ${c.tier + 1}`, detail: `Collections · ${fmtN(c.remaining)} to go`, xp: 4, remaining: c.remaining, progress: c.progress, how: 'farm' }));
   const museumFree = (museum?.ownedNotDonated || []).map((m) => ({ kind: 'museum', label: `Donate ${m.name}`, detail: 'Museum · you already own it', xp: m.xp, cost: 0, how: 'free' }));
 
-  // Today's plan: free wins first, then cheap buys, then grind, until ~1.2× the daily target.
+  // Next steps: free wins first, then cheap buys, then grind.
   const today = []; let planned = 0;
-  const add = (x) => { if (planned >= perDay * 1.2 && today.length >= 6) return; today.push(x); planned += x.xp; };
+  const add = (x) => { today.push(x); planned += x.xp; };
   museumFree.slice(0, 3).forEach(add);
-  shop.filter((s) => s.cost <= Math.max(budget / cfg.targetDays, 1e6)).slice(0, 4).forEach(add);
+  shop.filter((s) => s.cost <= Math.max(budget / 30, 1e6)).slice(0, 4).forEach(add);
   skillSteps.slice(0, 2).forEach(add);
   collectionSteps.slice(0, 1).forEach(add);
   if (souls >= 5) add({ kind: 'souls', label: `Collect ${Math.min(souls, 20)} Fairy Souls`, detail: 'Fairy Souls · +10 XP per 5', xp: Math.floor(Math.min(souls, 20) / 5) * 10, how: 'explore' });
@@ -54,12 +53,9 @@ export function buildPlan({ summary, cfg, breakdown, accessories, minions, colle
     nextPerArea.push({ area: 'Accessories', areaKey: 'accessories', label: `${cheap.length} cheap accessories`, cost: cheap.reduce((s, a) => s + a.unit, 0), method: 'mixed' });
   }
 
-  const milestones = [];
-  for (const d of [0, 7, 14, 21, cfg.targetDays]) milestones.push({ day: d, level: Math.min(cfg.targetLevel, Math.floor((summary.sbXp + perDay * d) / 100)) });
-
   return {
-    targetLevel: cfg.targetLevel, targetDays: cfg.targetDays, currentLevel: summary.sbLevel, currentXp: summary.sbXp,
-    gapXp: gap, perDay: Math.ceil(perDay), budget, milestones,
+    maxLevel: Math.floor(maxXp / 100), maxXp, currentLevel: summary.sbLevel, currentXp: summary.sbXp,
+    gapXp: gap, budget,
     today: { items: today, plannedXp: planned },
     buyable: { spent, xp: boughtXp, cheapest: shop.slice(0, 40), coversGapPct: gap ? Math.min(100, Math.round((boughtXp / gap) * 100)) : 100 },
     grind: { skills: skillSteps.slice(0, 15), collections: collectionSteps, fairySoulsLeft: souls, fairySoulXp: Math.floor(souls / 5) * 10 },

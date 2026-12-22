@@ -34,7 +34,7 @@ export function analyze({ profilesResp, museumResp = null, gardenResp = null, el
   const dungeons = dungeonReport({ summary, neu });
   const maxSouls = neu.constants.fairy_souls?.['Max Souls'] || 295;
   const breakdown = sbxpBreakdown(summary, { maxSouls });
-  const plan = buildPlan({ summary, cfg, breakdown, accessories, minions, collections, gear, museum, slayers, dungeons, maxSouls });
+  const plan = buildPlan({ summary, breakdown, accessories, minions, collections, gear, museum, slayers, dungeons, maxSouls });
   const magicalPower = magicalPowerReport({ summary, accessories, neu, coster, budget: cfg?.mpBudget || null });
   const pets = petsReport({ summary, neu, coster });
   const garden = gardenReport({ gardenResp, summary, neu, coster });

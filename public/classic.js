@@ -107,7 +107,7 @@ async function load(name, profile = '') {
 
 // ---------- header + routing ----------
 const PAGES = {
-  plan: ['Path to level 200', 'Everything ranked by how fast it gets you to your target level.'],
+  plan: ['SkyBlock XP', 'How far you are from the maximum level, and what gives the most XP next.'],
   gear: ['Gear progression', 'What you have, what comes next, and the cheapest way to get it.'],
   accessories: ['Talisman collector', 'Every Magical Power point is one SkyBlock XP. Cheapest first, one per upgrade chain.'],
   mp: ['Magical Power optimizer', 'Pick a goal. The planner picks your power and the cheapest Magical Power to buy next.'],
@@ -116,14 +116,14 @@ const PAGES = {
   hotm: ['Heart of the Mountain', 'Which perks to pick next, how far the next tier is, and the powder that counts toward SkyBlock XP.'],
   bestiary: ['Bestiary', 'The quickest Bestiary tiers to finish. Every family tier is 1 SkyBlock XP.'],
   mayor: ['Mayor & events', 'What the current mayor and minister make better for you, and which mayors to wait for.'],
-  history: ['Progress history', 'One snapshot a day, so you can see SkyBlock XP, coins and skills move toward your goal.'],
+  history: ['Progress history', 'One snapshot a day, so you can see SkyBlock XP, coins and skills move over time.'],
   museum: ['Museum', 'Donate what you own for free XP, then buy the cheapest museum XP.'],
   minions: ['Minions', 'Each new minion tier you craft is SkyBlock XP. Cheapest coins per XP first.'],
   combat: ['Slayer & dungeons', 'Bosses and runs to the next level, and floors you still need to clear.'],
   skills: ['Skills & collections', 'Skill levels and the collections closest to their next tier.'],
   item: ['Item lookup', 'Where to get anything, and whether to buy or craft it.'],
   list: ['Shopping list', 'Everything you ticked, with the route and price to get it.'],
-  settings: ['Settings', 'API key, default player and your goal.'],
+  settings: ['Settings', 'API key, default player and budgets.'],
 };
 function renderTop() {
   const [h, sub] = PAGES[state.tab] || PAGES.plan;
@@ -144,24 +144,22 @@ function render() {
   fn();
 }
 
-// ---------- Path to 200 ----------
+// ---------- SkyBlock XP ----------
 function renderPlan() {
   const { plan, breakdown } = state.data;
-  const prog = plan.currentXp / (plan.targetLevel * 100);
+  const prog = plan.currentXp / plan.maxXp;
   const todayRows = plan.today.items.map((a, i) => `<tr><td class="muted">${i + 1}</td><td><div class="name hi">${a.id ? itemLink(a.id, a.label) : esc(a.label)}</div><div class="sub">${esc(a.detail || '')}</div></td>
     <td>${tag(a.how)}</td><td class="n good">+${a.xp}</td><td class="n">${a.cost != null ? fmt(a.cost) : 'free'}</td><td class="n muted">${a.coinsPerXp ? fmt(a.coinsPerXp) : '—'}</td></tr>`).join('');
   view.innerHTML = `${mayorStrip('plan')}
   <div class="flex">
-    ${stat('Current level', plan.currentLevel, `${num(plan.currentXp)} / ${num(plan.targetLevel * 100)} XP`, `<div style="margin-top:10px">${bar(prog)}</div>`)}
-    ${stat('XP still needed', num(plan.gapXp), `Level ${plan.targetLevel} in ${plan.targetDays} days`)}
-    ${stat('Needed per day', `${num(plan.perDay)} XP`, `about ${(plan.perDay / 100).toFixed(1)} levels a day`)}
+    ${stat('Current level', plan.currentLevel, `${num(plan.currentXp)} / ${num(plan.maxXp)} XP`, `<div style="margin-top:10px">${bar(prog)}</div>`)}
+    ${stat('XP to the maximum', num(plan.gapXp), `Maximum level right now: ${plan.maxLevel}`)}
     ${stat('Buyable with your coins', `${num(plan.buyable.xp)} XP`, `${plan.buyable.coversGapPct}% of the gap for ${fmt(plan.buyable.spent)} coins`)}
   </div>
   <div class="flex">
-    ${card('Today’s plan: best XP per coin and per hour', `<div class="scroll"><table class="t"><thead><tr><th style="width:5%">#</th><th style="width:43%">Action</th><th style="width:14%">How</th><th class="n" style="width:10%">XP</th><th class="n" style="width:14%">Cost</th><th class="n" style="width:14%">Coins / XP</th></tr></thead><tbody>${todayRows || '<tr><td colspan="6" class="muted">Nothing left to plan. You are at your target.</td></tr>'}</tbody></table></div>`,
-      'flex:2 1 560px', `<span class="muted">${num(plan.perDay)} XP target · ${num(plan.today.plannedXp)} XP planned</span>`)}
-    ${card(`${plan.targetDays}-day pace`, `<div class="col" style="gap:14px">${plan.milestones.map((m, i) => `<div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>${m.day ? `Day ${m.day}` : 'Today'}</span><span class="hi" style="font-weight:600">Level ${m.level}</span></div>${bar(m.level / plan.targetLevel, i > 0)}</div>`).join('')}</div>
-      <h2 class="h" style="margin-top:22px">Biggest gaps</h2><ul class="tips">${plan.gaps.map((g) => `<li>${esc(g.title)}: ${num(g.left)} XP left.</li>`).join('')}</ul>`, 'flex:1 1 300px')}
+    ${card('Next steps: best XP per coin and per hour', `<div class="scroll"><table class="t"><thead><tr><th style="width:5%">#</th><th style="width:43%">Action</th><th style="width:14%">How</th><th class="n" style="width:10%">XP</th><th class="n" style="width:14%">Cost</th><th class="n" style="width:14%">Coins / XP</th></tr></thead><tbody>${todayRows || '<tr><td colspan="6" class="muted">Nothing left to plan.</td></tr>'}</tbody></table></div>`,
+      'flex:2 1 560px', `<span class="muted">${num(plan.today.plannedXp)} XP in this list</span>`)}
+    ${card('Biggest gaps', `<ul class="tips">${plan.gaps.map((g) => `<li>${esc(g.title)}: ${num(g.left)} XP left.</li>`).join('')}</ul>`, 'flex:1 1 300px')}
   </div>
   <div class="flex">
     ${card('Where your XP comes from', `<table class="t"><thead><tr><th style="width:40%">Category</th><th class="n" style="width:15%">Earned</th><th class="n" style="width:15%">Max</th><th style="width:30%">Progress</th></tr></thead><tbody>
@@ -444,7 +442,7 @@ function renderMayor() {
   if (!m.available) { view.innerHTML = card('No election data', '<p class="soft" style="margin:0">The Hypixel election API could not be reached. Try Refresh in Settings.</p>', 'flex:none'); return; }
   const person = (name, sub, perks, cls) => `<div style="display:flex;gap:14px;align-items:center"><div class="avatar ${cls}" aria-hidden="true">${esc(name[0])}</div><div><div class="display hi" style="font-size:24px;font-weight:700">${esc(name)}</div><div class="muted">${esc(sub)}</div></div></div>
     <ul class="tips" style="margin-top:14px">${perks.map((p) => `<li><b class="hi">${esc(p.name)}.</b> ${esc(p.description)}</li>`).join('')}</ul>`;
-  const area = { combat: ['Slayer & dungeons', 'combat'], pets: ['Pets', 'pets'], bestiary: ['Bestiary', 'bestiary'], accessories: ['Accessories', 'accessories'], hotm: ['Heart of the Mountain', 'hotm'], garden: ['Garden', 'garden'], plan: ['Path to 200', 'plan'], skills: ['Skills', 'skills'], mayor: ['', ''] };
+  const area = { combat: ['Slayer & dungeons', 'combat'], pets: ['Pets', 'pets'], bestiary: ['Bestiary', 'bestiary'], accessories: ['Accessories', 'accessories'], hotm: ['Heart of the Mountain', 'hotm'], garden: ['Garden', 'garden'], plan: ['SkyBlock XP', 'plan'], skills: ['Skills', 'skills'], mayor: ['', ''] };
   const on = localStorage.getItem('mayorTips') !== 'off';
   view.innerHTML = `<div class="flex">
     ${card('Mayor now', person(m.mayor.name, m.year ? `elected in SkyBlock year ${m.year}` : 'current mayor', m.mayor.perks, 'gold'), 'flex:1 1 320px')}
@@ -465,11 +463,11 @@ function historyChart(snaps, key, h) {
   const W = 860; const H = 300; const L = 56; const R = 16; const T = 16; const B = 34;
   const pts = snaps.map((s, i) => [i, s[key]]).filter(([, v]) => v != null);
   if (pts.length < 2) return `<div class="empty">The chart starts once there are two days of snapshots. The planner saves one each day you load your profile.</div>`;
-  const span = key === 'sbXp' && h.pace != null ? pts.length - 1 + h.targetDays : pts.length - 1;
+  const span = key === 'sbXp' && h.pace != null ? pts.length - 1 + h.days : pts.length - 1;
   const vals = pts.map(([, v]) => v);
   let lo = Math.min(...vals); let hi = Math.max(...vals);
   const last = pts[pts.length - 1];
-  if (key === 'sbXp' && h.pace != null) { hi = Math.max(hi, h.goalXp, h.projected); }
+  if (key === 'sbXp' && h.pace != null) { hi = Math.max(hi, h.projected); }
   if (hi === lo) hi = lo + 1;
   const pad = (hi - lo) * 0.05; lo -= pad; hi += pad;
   const X = (i) => L + ((W - L - R) * i) / Math.max(1, span);
@@ -477,9 +475,7 @@ function historyChart(snaps, key, h) {
   const ticks = Array.from({ length: 5 }, (_, i) => lo + ((hi - lo) * i) / 4);
   const fmtTick = METRICS[key][1];
   const line = pts.map(([i, v]) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
-  const extra = key === 'sbXp' && h.pace != null ? `<polyline points="${X(last[0]).toFixed(1)},${Y(last[1]).toFixed(1)} ${X(span).toFixed(1)},${Y(h.goalXp).toFixed(1)}" fill="none" stroke="#E3A93B" stroke-width="2" stroke-dasharray="6 5"/>
-    <polyline points="${X(last[0]).toFixed(1)},${Y(last[1]).toFixed(1)} ${X(span).toFixed(1)},${Y(h.projected).toFixed(1)}" fill="none" stroke="#5FB3FF" stroke-width="2" stroke-dasharray="2 4"/>
-    <text x="${X(span) - 48}" y="${Y(h.goalXp) + 28}" text-anchor="end" fill="#E3A93B" font-size="12" font-weight="600">Level ${h.goalXp / 100} goal</text>
+  const extra = key === 'sbXp' && h.pace != null ? `<polyline points="${X(last[0]).toFixed(1)},${Y(last[1]).toFixed(1)} ${X(span).toFixed(1)},${Y(h.projected).toFixed(1)}" fill="none" stroke="#5FB3FF" stroke-width="2" stroke-dasharray="2 4"/>
     <text x="${X(span) - 6}" y="${Y(h.projected) - 8}" text-anchor="end" fill="#6CB8FF" font-size="12" font-weight="600">Your pace: ${Math.floor(h.projected / 100)}</text>` : '';
   const label = `${METRICS[key][0]} from ${fmtTick(vals[0])} to ${fmtTick(last[1])} over ${pts.length} snapshots`;
   return `<svg role="img" aria-label="${esc(label)}" viewBox="0 0 ${W} ${H}" class="chart-svg">
@@ -496,13 +492,13 @@ function renderHistory() {
   const prev = (i) => recent[i + 1];
   view.innerHTML = `<div class="flex">
     ${stat(`Gained in ${Math.round(h.spanDays || 0)} days`, h.pace != null ? `+${num(h.gained)} XP` : '—', h.pace != null ? `${num(h.pace)} XP a day on average` : 'needs two days of snapshots')}
-    ${stat(`Needed for level ${(h.goalXp || 20000) / 100}`, `${num(h.neededPerDay)} XP / day`, `to reach it in ${h.targetDays || 30} days`)}
-    ${stat('At your pace', h.projected != null ? `Level ${Math.floor(h.projected / 100)}` : '—', `in ${h.targetDays || 30} days`)}
+    ${stat(`To maximum level ${h.maxLevel || ''}`, h.left != null ? `${num(h.left)} XP` : '—', h.daysToMax != null ? `about ${num(h.daysToMax)} days at your pace` : 'needs a pace first')}
+    ${stat('At your pace', h.projected != null ? `Level ${Math.floor(h.projected / 100)}` : '—', `in ${h.days || 30} days`)}
     ${stat('Snapshots saved', num(snaps.length), state.data.summary.demo ? 'sample data in demo mode' : 'one a day, stored on this computer')}
   </div>
   ${card('', `<div class="flex" style="justify-content:space-between;margin-bottom:10px">${seg(Object.entries(METRICS).map(([k, v]) => [k, v[0]]), key, 'data-metric')}</div>
     ${historyChart(snaps, key, h)}
-    ${key === 'sbXp' && h.pace != null ? `<div class="legend"><span><i class="ln"></i>SkyBlock level</span><span><i class="ln dot"></i>Your pace</span><span><i class="ln dash"></i>Needed for your goal</span></div>` : ''}`, 'flex:none')}
+    ${key === 'sbXp' && h.pace != null ? `<div class="legend"><span><i class="ln"></i>SkyBlock level</span><span><i class="ln dot"></i>Your pace</span></div>` : ''}`, 'flex:none')}
   ${card('Daily snapshots', snaps.length ? `<div class="scroll"><table class="t"><thead><tr><th style="width:16%">Day</th><th class="n" style="width:16%">SkyBlock level</th><th class="n" style="width:14%">XP gained</th><th class="n" style="width:16%">Coins</th><th class="n" style="width:12%">Skill avg</th><th class="n" style="width:10%">MP</th><th class="n" style="width:16%">Pet Score</th></tr></thead><tbody>
     ${recent.map((s, i) => `<tr><td>${esc(s.date)}</td><td class="n">${(s.sbXp / 100).toFixed(2)}</td><td class="n good">${prev(i) ? `+${num(s.sbXp - prev(i).sbXp)}` : '—'}</td><td class="n">${fmt(s.coins)}</td><td class="n">${s.skillAvg ?? '—'}</td><td class="n">${num(s.mp)}</td><td class="n">${s.petScore ?? '—'}</td></tr>`).join('')}
     </tbody></table></div>
@@ -603,14 +599,13 @@ async function renderSettings() {
       <p class="muted" style="margin:-6px 0 0">SkyCrypt keys come from <a href="https://sky.shiiyu.moe/dashboard/developer" target="_blank" rel="noopener">sky.shiiyu.moe/dashboard/developer</a>. SkyCrypt only has players someone viewed there recently, so open your profile on sky.shiiyu.moe first if loading says "not cached". Data from <a href="https://sky.shiiyu.moe" target="_blank" rel="noopener">SkyCrypt</a>. This app is not affiliated with or endorsed by Hypixel or SkyCrypt.</p>
       <label>Default player<input id="u" value="${esc(c.username || '')}" style="display:block;width:100%;margin-top:4px"></label>
       <div class="flex" style="gap:12px"><label>Magical Power budget (0 = purse + bank)<input id="mpb" type="number" min="0" step="1000000" value="${c.mpBudget || 0}" style="display:block;margin-top:4px"></label><label>Commissions a day<input id="cpd" type="number" min="1" max="100" value="${c.commissionsPerDay || 15}" style="display:block;margin-top:4px"></label></div>
-      <div class="flex" style="gap:12px"><label>Target level<input id="tl" type="number" min="1" max="600" value="${c.targetLevel || 200}" style="display:block;margin-top:4px"></label><label>Days<input id="td" type="number" min="1" max="365" value="${c.targetDays || 30}" style="display:block;margin-top:4px"></label></div>
       <div class="flex" style="gap:10px"><button type="submit" class="btn">Save</button><button type="button" class="btn ghost" id="refresh">Refresh item data and prices</button></div>
       <div class="muted" id="saved">Item database: ${st?.neu ? `${num(st.neu.items)} items loaded` : st?.neuLoading ? 'downloading…' : esc(st?.neuError || 'not loaded yet')}</div>
       <div class="muted">AH lowest BIN: ${st?.lowestBin?.source ? `${num(st.lowestBin.items)} items from ${esc(st.lowestBin.source)}${st.lowestBin.stale ? ' (saved copy, live feeds down)' : ''}` : st?.lowestBin?.failures?.length ? `unavailable: ${esc(st.lowestBin.failures.join(', '))}` : 'loads with the first player'}</div>
     </form>`, 'flex:none;max-width:720px');
   $('#settingsForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const body = { username: $('#u').value.trim(), targetLevel: Number($('#tl').value) || 200, targetDays: Number($('#td').value) || 30, apiKeyTtlHours: Number($('#ttl').value), mpBudget: Math.max(0, Number($('#mpb').value) || 0), commissionsPerDay: Math.max(1, Number($('#cpd').value) || 15) };
+    const body = { username: $('#u').value.trim(), apiKeyTtlHours: Number($('#ttl').value), mpBudget: Math.max(0, Number($('#mpb').value) || 0), commissionsPerDay: Math.max(1, Number($('#cpd').value) || 15) };
     if ($('#k').value.trim()) body.apiKey = $('#k').value.trim();
     if ($('#sk').value.trim()) body.skycryptKey = $('#sk').value.trim();
     try { await api('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); renderSettings(); if (state.data) load($('#name').value.trim(), $('#profile').value); } catch (err) { showError(err.message); }

@@ -81,8 +81,10 @@ test('history keeps one snapshot a day and works out the pace', async () => {
   saveSnapshot('u1', 'p1', { date: '2026-12-11', sbXp: 10_400 });
   const all = saveSnapshot('u1', 'p1', { date: '2026-12-11', sbXp: 10_500 });
   assert.equal(all.length, 2);
-  const h = historyReport(all, { targetLevel: 200, targetDays: 30 });
+  const h = historyReport(all);
   assert.equal(h.pace, 50);
   assert.equal(h.projected, 12_000);
-  assert.equal(Math.round(h.neededPerDay), 317);
+  assert.equal(h.left, h.maxXp - 10_500);
+  assert.equal(h.daysToMax, Math.ceil(h.left / 50));
+  assert.equal(historyReport([{ date: '2026-12-01', sbXp: 70_000 }]).left, 0); // never below what the player has
 });

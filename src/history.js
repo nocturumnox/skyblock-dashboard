@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { DATA_DIR } from './config.js';
+import { MAX_SB_XP } from './data/sbxp.js';
 
 const DIR = path.join(DATA_DIR, 'history');
 const KEEP_DAYS = 400;
@@ -37,8 +38,8 @@ export function saveSnapshot(uuid, profileId, snap) {
   return kept;
 }
 
-/** Pace and projection for the level goal. */
-export function historyReport(snaps, { targetLevel = 200, targetDays = 30 } = {}) {
+/** Pace over the last 30 days and where it leads in the next 30, up to the maximum level. */
+export function historyReport(snaps, { days: ahead = 30 } = {}) {
   const last = snaps[snaps.length - 1];
   if (!last) return { snapshots: [], pace: null };
   const day = (d) => new Date(d + 'T12:00:00').getTime() / 86_400_000;
@@ -46,10 +47,10 @@ export function historyReport(snaps, { targetLevel = 200, targetDays = 30 } = {}
   const first = window[0];
   const days = day(last.date) - day(first.date);
   const pace = days >= 1 ? (last.sbXp - first.sbXp) / days : null;
-  const goalXp = targetLevel * 100;
+  const maxXp = Math.max(MAX_SB_XP, last.sbXp); const left = maxXp - last.sbXp;
   return {
     snapshots: snaps, dir: DIR, pace, gained: last.sbXp - first.sbXp, spanDays: days,
-    neededPerDay: Math.max(0, (goalXp - last.sbXp) / targetDays), goalXp, targetDays,
-    projected: pace != null ? Math.round(last.sbXp + pace * targetDays) : null,
+    maxXp, maxLevel: Math.floor(maxXp / 100), left, daysToMax: pace > 0 ? Math.ceil(left / pace) : null, days: ahead,
+    projected: pace != null ? Math.min(maxXp, Math.round(last.sbXp + pace * ahead)) : null,
   };
 }

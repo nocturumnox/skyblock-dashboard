@@ -1,7 +1,7 @@
 {
   "name": "skyblock-dashboard",
   "version": "0.1.0",
-  "description": "Hypixel SkyBlock progression planner: profile viewer + next-upgrade recommendations, buy vs craft, path to SkyBlock level 200.",
+  "description": "Hypixel SkyBlock progression planner: profile viewer + next-upgrade recommendations, buy vs craft.",
   "type": "module",
   "private": true,
   "license": "MIT",

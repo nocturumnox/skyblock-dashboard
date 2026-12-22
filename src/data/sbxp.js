@@ -1,6 +1,9 @@
 // SkyBlock XP rules from the Fandom wiki (hypixel-skyblock.fandom.com/wiki/SkyBlock_Levels/Tasks, checked Dec 21 2026).
-// 100 XP = 1 level → level 200 = 20,000 XP.
-export const XP_PER_LEVEL = 100;
+export const XP_PER_LEVEL = 100; // 100 XP = 1 level
+// Most SkyBlock XP anyone can have right now. The wiki gives no current number, so this is the level where the top of the
+// leaderboard is tied (skykings.net/player-leaderboard: 626.92, checked Dec 22 2026). It rises when Hypixel adds XP tasks.
+export const MAX_SB_XP = 62_692;
+export const MAX_SB_LEVEL = Math.floor(MAX_SB_XP / XP_PER_LEVEL);
 
 export const skillLevelXp = (lvl) => (lvl <= 10 ? 5 : lvl <= 25 ? 10 : lvl <= 50 ? 20 : 30);
 export const SB_SKILLS = ['FARMING', 'MINING', 'COMBAT', 'FORAGING', 'FISHING', 'ENCHANTING', 'ALCHEMY', 'TAMING', 'CARPENTRY', 'HUNTING'];

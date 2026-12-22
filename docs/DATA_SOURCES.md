@@ -26,7 +26,7 @@ Item wiki links point to the Fandom wiki (hypixel-skyblock.fandom.com). The offi
 
 ## SkyBlock XP rules used (checked against Fandom, Dec 21 2026)
 
-- 100 XP per level, so level 200 = 20,000 XP.
+- 100 XP per level. Highest level possible right now: 626 (62,692 XP). The Fandom page gives no current maximum, only the old cap of 500, so this is where the top of the [SkyKings leaderboard](https://skykings.net/player-leaderboard) is tied (626.92, Dec 22 2026). When Hypixel adds XP tasks, update `MAX_SB_XP` in `src/data/sbxp.js`.
 - Skill level-ups: +5 (1-10), +10 (11-25), +20 (26-50), +30 (51-60).
 - Magical Power: +1 XP per MP. Collections: +4 per milestone. Fairy Souls: +10 per 5.
 - Minion tiers: +1 (I-VI), +2 (VII), +3 (VIII), +4 (IX), +6 (X), +12 (XI), +24 (XII).
@@ -38,6 +38,6 @@ Item wiki links point to the Fandom wiki (hypixel-skyblock.fandom.com). The offi
 
 ## Not covered yet
 
-Essence shop perks, Heart of the Forest, Crimson Isle reputation, Kuudra, Rift and event tasks. Garden data needs a Hypixel key (SkyCrypt does not provide it). HotM perk names come from NEU's layout and are matched to the API's `mining_core.nodes` keys by name; not yet checked against a real profile. They show as "Other tasks" on the Path to 200 page.
+Essence shop perks, Heart of the Forest, Crimson Isle reputation, Kuudra, Rift and event tasks. Garden data needs a Hypixel key (SkyCrypt does not provide it). HotM perk names come from NEU's layout and are matched to the API's `mining_core.nodes` keys by name; not yet checked against a real profile. They show as "Other tasks" on the SkyBlock XP page.
 
 Lowest BIN sources are tried in that order (`lowestBinUrl`, then `lowestBinFallbacks`, then the computed one if `computeLowestBin` is true, all in config.json). A source that fails is skipped for 10 minutes. If all fail, the last good copy saved in `~/.cache/skyblock-dashboard/lowestbin-lastgood.json` is used and the app says how old it is. Settings shows which source is live.

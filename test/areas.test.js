@@ -17,7 +17,7 @@ test('demo profile: trees, shards and items add up', { skip: !dir || !existsSync
   const { loadNeu } = await import('../src/sources/neu.js'); const { analyze } = await import('../src/analysis/index.js'); const { itemList } = await import('../src/analysis/items.js');
   const { buildPriceBook } = await import('../src/sources/prices.js'); const { makeCoster } = await import('../src/analysis/obtain.js'); const demo = await import('../src/demo/demo-data.js');
   const neu = await loadNeu(dir); const prices = buildPriceBook({ bazaar: demo.demoBazaar(), lowestBin: demo.DEMO_LOWEST_BIN, itemsResource: null });
-  const d = analyze({ profilesResp: demo.demoProfiles(), museumResp: demo.demoMuseum(), gardenResp: demo.demoGarden(), electionResp: demo.demoElection(), uuid: demo.DEMO_UUID, name: 'Demo', neu, prices, cfg: { targetLevel: 200, targetDays: 30 } });
+  const d = analyze({ profilesResp: demo.demoProfiles(), museumResp: demo.demoMuseum(), gardenResp: demo.demoGarden(), electionResp: demo.demoElection(), uuid: demo.DEMO_UUID, name: 'Demo', neu, prices, cfg: {} });
   d.items = itemList({ neu, prices, coster: makeCoster(neu, prices) });
   for (const t of d.trees) {
     for (const m of t.money) assert.ok(t.steps.filter((s) => s.currency === m.id).reduce((a, s) => a + s.cost, 0) <= m.have, `${t.id} ${m.id}: suggested levels are affordable`);
