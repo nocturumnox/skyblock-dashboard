@@ -1,0 +1,652 @@
+{
+ "fishing": {
+  "title": "Fishing",
+  "skill": "FISHING",
+  "ladders": [
+   {
+    "key": "water_rod",
+    "title": "Water rod",
+    "tiers": [
+     {
+      "id": "CHALLENGE_ROD",
+      "note": "First real rod. Fishing 5."
+     },
+     {
+      "id": "CHAMP_ROD",
+      "note": "Rod of Champions, Fishing 15."
+     },
+     {
+      "id": "LEGEND_ROD",
+      "note": "Rod of Legends, Fishing 20."
+     },
+     {
+      "id": "ROD_OF_THE_SEA",
+      "note": "Top water rod, Fishing 24. Add rod parts at Roddy (Backwater Bayou)."
+     }
+    ]
+   },
+   {
+    "key": "lava_rod",
+    "title": "Lava rod (Crimson Isle / Crystal Hollows)",
+    "tiers": [
+     {
+      "id": "STARTER_LAVA_ROD",
+      "note": "From Odger, Fishing 10."
+     },
+     {
+      "id": "POLISHED_TOPAZ_ROD",
+      "note": "Needs HOTM 5 too."
+     },
+     {
+      "id": "MAGMA_ROD",
+      "note": "Fishing 27."
+     },
+     {
+      "id": "INFERNO_ROD",
+      "note": "Fishing 30."
+     },
+     {
+      "id": "HELLFIRE_ROD",
+      "note": "Endgame lava rod, Fishing 35."
+     }
+    ]
+   },
+   {
+    "key": "fishing_armor",
+    "title": "Fishing armor",
+    "tiers": [
+     {
+      "label": "Angler",
+      "set": [
+       "ANGLER_HELMET",
+       "ANGLER_CHESTPLATE",
+       "ANGLER_LEGGINGS",
+       "ANGLER_BOOTS"
+      ],
+      "note": "Cheap filler, craft from the Angler collection."
+     },
+     {
+      "label": "Backwater",
+      "set": [
+       "BACKWATER_HELMET",
+       "BACKWATER_CHESTPLATE",
+       "BACKWATER_LEGGINGS",
+       "BACKWATER_BOOTS"
+      ],
+      "note": "Backwater Bayou, Fishing 5."
+     },
+     {
+      "label": "Salmon",
+      "set": [
+       "SALMON_HELMET_NEW",
+       "SALMON_CHESTPLATE_NEW",
+       "SALMON_LEGGINGS_NEW",
+       "SALMON_BOOTS_NEW"
+      ],
+      "note": "Fishing 13."
+     },
+     {
+      "label": "Sponge",
+      "set": [
+       "SPONGE_HELMET",
+       "SPONGE_CHESTPLATE",
+       "SPONGE_LEGGINGS",
+       "SPONGE_BOOTS"
+      ],
+      "note": "Fishing 17."
+     },
+     {
+      "label": "Diver",
+      "set": [
+       "DIVER_HELMET",
+       "DIVER_CHESTPLATE",
+       "DIVER_LEGGINGS",
+       "DIVER_BOOTS"
+      ],
+      "note": "Fishing 20; drops from Water Hydra/Emperor fragments, usually buy on AH."
+     },
+     {
+      "label": "Shark Scale",
+      "set": [
+       "SHARK_SCALE_HELMET",
+       "SHARK_SCALE_CHESTPLATE",
+       "SHARK_SCALE_LEGGINGS",
+       "SHARK_SCALE_BOOTS"
+      ],
+      "note": "Fishing 24; Fishing Festival shark drops."
+     },
+     {
+      "label": "Thunder",
+      "set": [
+       "THUNDER_HELMET",
+       "THUNDER_CHESTPLATE",
+       "THUNDER_LEGGINGS",
+       "THUNDER_BOOTS"
+      ],
+      "note": "Fishing 36; Crimson Isle lava fishing."
+     },
+     {
+      "label": "Magma Lord",
+      "set": [
+       "MAGMA_LORD_HELMET",
+       "MAGMA_LORD_CHESTPLATE",
+       "MAGMA_LORD_LEGGINGS",
+       "MAGMA_LORD_BOOTS"
+      ],
+      "note": "Fishing 45; best in slot, lava immunity on Crimson Isle."
+     }
+    ]
+   },
+   {
+    "key": "fishing_equipment",
+    "title": "Fishing equipment (belt / cloak / gloves)",
+    "tiers": [
+     {
+      "label": "Ichthyic",
+      "set": [
+       "ICHTHYIC_BELT",
+       "ICHTHYIC_CLOAK",
+       "ICHTHYIC_GLOVES"
+      ]
+     },
+     {
+      "label": "Finwave",
+      "set": [
+       "FINWAVE_BELT",
+       "FINWAVE_CLOAK",
+       "FINWAVE_GLOVES"
+      ]
+     },
+     {
+      "label": "Gillsplash",
+      "set": [
+       "GILLSPLASH_BELT",
+       "GILLSPLASH_CLOAK",
+       "GILLSPLASH_GLOVES"
+      ]
+     }
+    ]
+   },
+   {
+    "key": "fishing_necklace",
+    "title": "Fishing necklace / helmet swaps",
+    "tiers": [
+     {
+      "id": "THUNDERBOLT_NECKLACE",
+      "note": "Fishing 36."
+     },
+     {
+      "id": "TIKI_MASK",
+      "note": "Fishing 40, good for hotspots."
+     }
+    ]
+   }
+  ],
+  "options": {
+   "title": "Rod parts (apply at Roddy, Backwater Bayou)",
+   "ids": [
+    "SPEEDY_LINE",
+    "SHREDDED_LINE",
+    "TITAN_LINE",
+    "HOTSPOT_HOOK",
+    "TREASURE_HOOK",
+    "PHANTOM_HOOK",
+    "HOTSPOT_SINKER",
+    "JUNK_SINKER",
+    "STINGY_SINKER"
+   ]
+  }
+ },
+ "mining": {
+  "title": "Mining",
+  "skill": "MINING",
+  "ladders": [
+   {
+    "key": "mining_tool",
+    "title": "Pickaxe / drill",
+    "tiers": [
+     {
+      "id": "MITHRIL_PICKAXE"
+     },
+     {
+      "id": "BANDAGED_MITHRIL_PICKAXE"
+     },
+     {
+      "id": "TITANIUM_PICKAXE"
+     },
+     {
+      "id": "MITHRIL_DRILL_1",
+      "note": "Forge, HOTM 2."
+     },
+     {
+      "id": "MITHRIL_DRILL_2"
+     },
+     {
+      "id": "TITANIUM_DRILL_1"
+     },
+     {
+      "id": "TITANIUM_DRILL_2"
+     },
+     {
+      "id": "TITANIUM_DRILL_3"
+     },
+     {
+      "id": "TITANIUM_DRILL_4",
+      "note": "HOTM 6."
+     },
+     {
+      "id": "DIVAN_DRILL",
+      "note": "HOTM 7, needs Divan's Alloy."
+     }
+    ]
+   },
+   {
+    "key": "gem_drill",
+    "title": "Gemstone drill (Crystal Hollows)",
+    "tiers": [
+     {
+      "id": "GEMSTONE_DRILL_1"
+     },
+     {
+      "id": "GEMSTONE_DRILL_2"
+     },
+     {
+      "id": "GEMSTONE_DRILL_3"
+     },
+     {
+      "id": "GEMSTONE_DRILL_4"
+     }
+    ]
+   },
+   {
+    "key": "mining_armor",
+    "title": "Mining armor",
+    "tiers": [
+     {
+      "label": "Miner Outfit",
+      "set": [
+       "MINER_OUTFIT_HELMET",
+       "MINER_OUTFIT_CHESTPLATE",
+       "MINER_OUTFIT_LEGGINGS",
+       "MINER_OUTFIT_BOOTS"
+      ]
+     },
+     {
+      "label": "Mineral",
+      "set": [
+       "MINERAL_HELMET",
+       "MINERAL_CHESTPLATE",
+       "MINERAL_LEGGINGS",
+       "MINERAL_BOOTS"
+      ]
+     },
+     {
+      "label": "Glacite",
+      "set": [
+       "GLACITE_HELMET",
+       "GLACITE_CHESTPLATE",
+       "GLACITE_LEGGINGS",
+       "GLACITE_BOOTS"
+      ]
+     },
+     {
+      "label": "Divan",
+      "set": [
+       "DIVAN_HELMET",
+       "DIVAN_CHESTPLATE",
+       "DIVAN_LEGGINGS",
+       "DIVAN_BOOTS"
+      ],
+      "note": "Forge from Divan fragments (Mines of Divan)."
+     }
+    ]
+   }
+  ]
+ },
+ "farming": {
+  "title": "Farming",
+  "skill": "FARMING",
+  "ladders": [
+   {
+    "key": "farming_armor",
+    "title": "Farming armor",
+    "tiers": [
+     {
+      "label": "Farm Suit",
+      "set": [
+       "FARM_SUIT_HELMET",
+       "FARM_SUIT_CHESTPLATE",
+       "FARM_SUIT_LEGGINGS",
+       "FARM_SUIT_BOOTS"
+      ]
+     },
+     {
+      "label": "Farm Armor",
+      "set": [
+       "FARM_ARMOR_HELMET",
+       "FARM_ARMOR_CHESTPLATE",
+       "FARM_ARMOR_LEGGINGS",
+       "FARM_ARMOR_BOOTS"
+      ]
+     },
+     {
+      "label": "Melon",
+      "set": [
+       "MELON_HELMET",
+       "MELON_CHESTPLATE",
+       "MELON_LEGGINGS",
+       "MELON_BOOTS"
+      ],
+      "note": "Garden visitors / Copper shop."
+     },
+     {
+      "label": "Cropie",
+      "set": [
+       "CROPIE_HELMET",
+       "CROPIE_CHESTPLATE",
+       "CROPIE_LEGGINGS",
+       "CROPIE_BOOTS"
+      ],
+      "note": "Pest drops, Farming 30."
+     },
+     {
+      "label": "Squash",
+      "set": [
+       "SQUASH_HELMET",
+       "SQUASH_CHESTPLATE",
+       "SQUASH_LEGGINGS",
+       "SQUASH_BOOTS"
+      ],
+      "note": "Farming 35."
+     },
+     {
+      "label": "Fermento",
+      "set": [
+       "FERMENTO_HELMET",
+       "FERMENTO_CHESTPLATE",
+       "FERMENTO_LEGGINGS",
+       "FERMENTO_BOOTS"
+      ],
+      "note": "Farming 40."
+     },
+     {
+      "label": "Helianthus",
+      "set": [
+       "HELIANTHUS_HELMET",
+       "HELIANTHUS_CHESTPLATE",
+       "HELIANTHUS_LEGGINGS",
+       "HELIANTHUS_BOOTS"
+      ],
+      "note": "Farming 50."
+     }
+    ]
+   },
+   {
+    "key": "farming_tool",
+    "title": "Wheat hoe (example crop)",
+    "tiers": [
+     {
+      "id": "BASIC_GARDENING_HOE"
+     },
+     {
+      "id": "ADVANCED_GARDENING_HOE"
+     },
+     {
+      "id": "THEORETICAL_HOE_WHEAT_1"
+     },
+     {
+      "id": "THEORETICAL_HOE_WHEAT_2"
+     },
+     {
+      "id": "THEORETICAL_HOE_WHEAT_3"
+     }
+    ]
+   }
+  ]
+ },
+ "foraging": {
+  "title": "Foraging",
+  "skill": "FORAGING",
+  "ladders": [
+   {
+    "key": "axe",
+    "title": "Axe",
+    "tiers": [
+     {
+      "id": "ROOKIE_AXE"
+     },
+     {
+      "id": "PROMISING_AXE"
+     },
+     {
+      "id": "EFFICIENT_AXE"
+     },
+     {
+      "id": "JUNGLE_AXE"
+     },
+     {
+      "id": "TREECAPITATOR_AXE"
+     },
+     {
+      "id": "FIG_AXE",
+      "note": "Galatea."
+     },
+     {
+      "id": "FIGSTONE_AXE",
+      "note": "Galatea endgame."
+     }
+    ]
+   },
+   {
+    "key": "foraging_armor",
+    "title": "Foraging armor",
+    "tiers": [
+     {
+      "label": "Fig",
+      "set": [
+       "FIG_HELMET",
+       "FIG_CHESTPLATE",
+       "FIG_LEGGINGS",
+       "FIG_BOOTS"
+      ],
+      "note": "Galatea."
+     }
+    ]
+   }
+  ]
+ },
+ "combat": {
+  "title": "Combat / Slayer",
+  "skill": "COMBAT",
+  "ladders": [
+   {
+    "key": "combat_armor",
+    "title": "Combat armor",
+    "tiers": [
+     {
+      "label": "Leaflet",
+      "set": [
+       "LEAFLET_HELMET",
+       "LEAFLET_CHESTPLATE",
+       "LEAFLET_LEGGINGS",
+       "LEAFLET_BOOTS"
+      ]
+     },
+     {
+      "label": "Rotten",
+      "set": [
+       "ROTTEN_HELMET",
+       "ROTTEN_CHESTPLATE",
+       "ROTTEN_LEGGINGS",
+       "ROTTEN_BOOTS"
+      ]
+     },
+     {
+      "label": "Golem Armor",
+      "set": [
+       "GOLEM_ARMOR_HELMET",
+       "GOLEM_ARMOR_CHESTPLATE",
+       "GOLEM_ARMOR_LEGGINGS",
+       "GOLEM_ARMOR_BOOTS"
+      ]
+     },
+     {
+      "label": "Hardened Diamond",
+      "set": [
+       "HARDENED_DIAMOND_HELMET",
+       "HARDENED_DIAMOND_CHESTPLATE",
+       "HARDENED_DIAMOND_LEGGINGS",
+       "HARDENED_DIAMOND_BOOTS"
+      ]
+     },
+     {
+      "label": "Young Dragon",
+      "set": [
+       "YOUNG_DRAGON_HELMET",
+       "YOUNG_DRAGON_CHESTPLATE",
+       "YOUNG_DRAGON_LEGGINGS",
+       "YOUNG_DRAGON_BOOTS"
+      ]
+     },
+     {
+      "label": "Strong Dragon",
+      "set": [
+       "STRONG_DRAGON_HELMET",
+       "STRONG_DRAGON_CHESTPLATE",
+       "STRONG_DRAGON_LEGGINGS",
+       "STRONG_DRAGON_BOOTS"
+      ]
+     },
+     {
+      "label": "Unstable Dragon",
+      "set": [
+       "UNSTABLE_DRAGON_HELMET",
+       "UNSTABLE_DRAGON_CHESTPLATE",
+       "UNSTABLE_DRAGON_LEGGINGS",
+       "UNSTABLE_DRAGON_BOOTS"
+      ]
+     },
+     {
+      "label": "Superior Dragon",
+      "set": [
+       "SUPERIOR_DRAGON_HELMET",
+       "SUPERIOR_DRAGON_CHESTPLATE",
+       "SUPERIOR_DRAGON_LEGGINGS",
+       "SUPERIOR_DRAGON_BOOTS"
+      ]
+     },
+     {
+      "label": "Shadow Assassin",
+      "set": [
+       "SHADOW_ASSASSIN_HELMET",
+       "SHADOW_ASSASSIN_CHESTPLATE",
+       "SHADOW_ASSASSIN_LEGGINGS",
+       "SHADOW_ASSASSIN_BOOTS"
+      ],
+      "note": "Dungeons F5."
+     },
+     {
+      "label": "Necromancer Lord",
+      "set": [
+       "NECROMANCER_LORD_HELMET",
+       "NECROMANCER_LORD_CHESTPLATE",
+       "NECROMANCER_LORD_LEGGINGS",
+       "NECROMANCER_LORD_BOOTS"
+      ]
+     },
+     {
+      "label": "Final Destination",
+      "set": [
+       "FINAL_DESTINATION_HELMET",
+       "FINAL_DESTINATION_CHESTPLATE",
+       "FINAL_DESTINATION_LEGGINGS",
+       "FINAL_DESTINATION_BOOTS"
+      ],
+      "note": "Enderman slayer."
+     }
+    ]
+   },
+   {
+    "key": "kuudra_armor",
+    "title": "Kuudra armor (Crimson Isle)",
+    "tiers": [
+     {
+      "label": "Crimson",
+      "set": [
+       "CRIMSON_HELMET",
+       "CRIMSON_CHESTPLATE",
+       "CRIMSON_LEGGINGS",
+       "CRIMSON_BOOTS"
+      ]
+     },
+     {
+      "label": "Hot Crimson",
+      "set": [
+       "HOT_CRIMSON_HELMET",
+       "HOT_CRIMSON_CHESTPLATE",
+       "HOT_CRIMSON_LEGGINGS",
+       "HOT_CRIMSON_BOOTS"
+      ]
+     },
+     {
+      "label": "Burning Crimson",
+      "set": [
+       "BURNING_CRIMSON_HELMET",
+       "BURNING_CRIMSON_CHESTPLATE",
+       "BURNING_CRIMSON_LEGGINGS",
+       "BURNING_CRIMSON_BOOTS"
+      ]
+     },
+     {
+      "label": "Fiery Crimson",
+      "set": [
+       "FIERY_CRIMSON_HELMET",
+       "FIERY_CRIMSON_CHESTPLATE",
+       "FIERY_CRIMSON_LEGGINGS",
+       "FIERY_CRIMSON_BOOTS"
+      ]
+     },
+     {
+      "label": "Infernal Crimson",
+      "set": [
+       "INFERNAL_CRIMSON_HELMET",
+       "INFERNAL_CRIMSON_CHESTPLATE",
+       "INFERNAL_CRIMSON_LEGGINGS",
+       "INFERNAL_CRIMSON_BOOTS"
+      ]
+     }
+    ]
+   },
+   {
+    "key": "weapon",
+    "title": "Weapon",
+    "tiers": [
+     {
+      "id": "ZOMBIE_SWORD"
+     },
+     {
+      "id": "ASPECT_OF_THE_END"
+     },
+     {
+      "id": "LIVID_DAGGER"
+     },
+     {
+      "id": "JUJU_SHORTBOW",
+      "note": "Enderman Slayer 5."
+     },
+     {
+      "id": "GIANTS_SWORD"
+     },
+     {
+      "id": "HYPERION",
+      "note": "Mage endgame."
+     },
+     {
+      "id": "TERMINATOR",
+      "note": "Archer endgame."
+     }
+    ]
+   }
+  ]
+ }
+}

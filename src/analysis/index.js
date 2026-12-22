@@ -1,0 +1,51 @@
+// One call that produces everything the UI shows for a player.
+import { pickProfile, summarizeMember, ownedIds } from './profile.js';
+import { makeCoster } from './obtain.js';
+import { gearReport } from './gear.js';
+import { accessoryReport } from './accessories.js';
+import { minionReport } from './minions.js';
+import { collectionReport } from './collections.js';
+import { sbxpBreakdown } from './sbxp.js';
+import { buildPlan } from './plan.js';
+import { museumReport } from './museum.js';
+import { slayerReport, dungeonReport } from './combat.js';
+import { magicalPowerReport } from './magicalpower.js';
+import { petsReport } from './pets.js';
+import { gardenReport } from './garden.js';
+import { hotmReport } from './hotm.js';
+import { bestiaryReport } from './bestiary.js';
+import { mayorReport } from './mayor.js';
+import { skillPlan } from './skillplan.js';
+import { treesReport } from './trees.js';
+import { shardReport } from './shards.js';
+
+export function analyze({ profilesResp, museumResp = null, gardenResp = null, electionResp = null, uuid, name, wantedProfile, neu, prices, collectionsResource, cfg }) {
+  const { profile, member, list } = pickProfile(profilesResp, uuid, wantedProfile);
+  const summary = summarizeMember({ profile, member, uuid, name, neu });
+  const owned = ownedIds(summary);
+  for (const p of summary.pets) owned.add(`${p.type};${['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'].indexOf(p.tier)}`);
+  const coster = makeCoster(neu, prices, owned);
+  const gear = gearReport({ summary, owned, neu, prices, coster });
+  const accessories = accessoryReport({ summary, neu, prices, coster });
+  const minions = minionReport({ summary, neu, coster });
+  const collections = collectionReport({ summary, collectionsResource });
+  const museum = museumReport({ museumResp, uuid, owned, neu, coster });
+  const slayers = slayerReport({ summary, neu });
+  const dungeons = dungeonReport({ summary, neu });
+  const maxSouls = neu.constants.fairy_souls?.['Max Souls'] || 295;
+  const breakdown = sbxpBreakdown(summary, { maxSouls });
+  const plan = buildPlan({ summary, cfg, breakdown, accessories, minions, collections, gear, museum, slayers, dungeons, maxSouls });
+  const magicalPower = magicalPowerReport({ summary, accessories, neu, coster, budget: cfg?.mpBudget || null });
+  const pets = petsReport({ summary, neu, coster });
+  const garden = gardenReport({ gardenResp, summary, neu, coster });
+  const hotm = hotmReport({ summary, neu, commissionsPerDay: cfg?.commissionsPerDay || 15 });
+  const bestiary = bestiaryReport({ summary, neu });
+  const mayor = mayorReport({ electionResp, analysis: { dungeons, pets, hotm, garden } });
+  const trees = treesReport({ summary, neu });
+  const shards = shardReport({ summary, neu, prices });
+  const skillplan = skillPlan({ summary, trees, neu, prices, coster, owned, gardenResp });
+  const { items, attributeStacks, shardsOwned, forestTree, ...lean } = summary;
+  const inventoryCounts = Object.fromEntries(Object.entries(items).map(([k, v]) => [k, v.length]));
+  const equipped = { armor: items.armor.map((i) => i.name), equipment: items.equipment.map((i) => i.name), activePet: summary.pets.find((p) => p.active) || null };
+  return { skillplan, trees, shards, magicalPower, pets, garden, hotm, bestiary, mayor, museum, slayers, dungeons, profiles: list, summary: { ...lean, inventoryCounts, equipped }, breakdown, plan, gear, accessories, minions, collections, priceWarnings: prices.warnings };
+}

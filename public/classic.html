@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkyBlock Planner, alte Ansichten</title>
+<link rel="icon" href="/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="shell">
+<aside class="side">
+  <div class="brand">SkyBlock <span>Planner</span></div>
+  <a class="btn ghost small" href="/" style="align-self:flex-start">← Zurück zum Planner</a>
+  <form id="lookup" class="lookup">
+    <label>Player<input id="name" placeholder="Minecraft name" autocomplete="off" spellcheck="false"></label>
+    <div class="row-tight">
+      <select id="profile" aria-label="Profile"><option value="">Profile</option></select>
+      <button type="submit" class="btn">Load</button>
+    </div>
+  </form>
+  <nav id="nav">
+    <a data-tab="plan" class="active" href="#plan">Path to 200</a>
+    <a data-tab="gear" href="#gear">Gear progression</a>
+    <a data-tab="accessories" href="#accessories">Accessories</a>
+    <a data-tab="mp" href="#mp">Magical Power</a>
+    <a data-tab="pets" href="#pets">Pets</a>
+    <a data-tab="garden" href="#garden">Garden</a>
+    <a data-tab="hotm" href="#hotm">Heart of the Mountain</a>
+    <a data-tab="bestiary" href="#bestiary">Bestiary</a>
+    <a data-tab="museum" href="#museum">Museum</a>
+    <a data-tab="minions" href="#minions">Minions</a>
+    <a data-tab="combat" href="#combat">Slayer &amp; dungeons</a>
+    <a data-tab="skills" href="#skills">Skills &amp; collections</a>
+    <a data-tab="mayor" href="#mayor">Mayor &amp; events</a>
+    <a data-tab="history" href="#history">Progress history</a>
+    <a data-tab="item" href="#item">Item lookup</a>
+    <a data-tab="list" href="#list">Shopping list <span id="listCount" class="count hidden">0</span></a>
+    <a data-tab="settings" href="#settings">Settings</a>
+  </nav>
+  <div class="foot" id="foot"></div>
+</aside>
+<main>
+  <header class="top" id="top"></header>
+  <div id="keyNotice" class="keynotice hidden" role="status"></div>
+  <div id="error" class="error hidden" role="alert"></div>
+  <section id="view"></section>
+</main>
+</div>
+<script type="module" src="/classic.js"></script>
+</body>
+</html>

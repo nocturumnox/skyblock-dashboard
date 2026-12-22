@@ -1,0 +1,14 @@
+node_modules/
+__pycache__/
+*.log
+
+# Local backups
+backup-*/
+
+# Private data. The app keeps it in ~/.config and ~/.local/share; these lines catch stray copies.
+/config.json
+.env
+.env.*
+/history/
+/webview/
+/*.png

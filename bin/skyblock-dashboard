@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Opens SkyBlock Planner in its own window (GTK3 + WebKit2GTK, like mbf).
+DIR="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+exec python3 "$DIR/skyblock-planner.py" "$@"

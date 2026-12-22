@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkyBlock Planner</title>
+<link rel="icon" href="/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/planner.css">
+</head>
+<body>
+<div class="shell">
+<header class="head">
+  <div class="brand">Planner</div>
+  <nav class="switch" id="nav" aria-label="Bereiche"></nav>
+  <div class="find"><input id="q" type="search" placeholder="Alles durchsuchen" aria-label="Suchen" autocomplete="off"><div class="res" id="res" hidden></div></div>
+  <div class="bud"><label for="bi">Budget</label><input class="fld" id="bi" autocomplete="off"><input id="rg" type="range" min="4.6" max="9.3" step="0.01" value="7" aria-label="Budget schieben"></div>
+  <div class="kpis" id="kp"></div>
+  <button type="button" class="btn ghost small who" id="who" data-settings>Spieler wählen</button>
+</header>
+<div id="notes" class="notes" role="status"></div>
+<main><section id="view"></section></main>
+<footer class="keys"><span id="foot"></span><span><kbd>1</kbd> bis <kbd>7</kbd> Bereich</span><span><kbd>/</kbd> Suche</span><span><kbd>↑</kbd> <kbd>↓</kbd> Zeile wählen</span><span><kbd>M</kbd> merken</span><span><kbd>R</kbd> neu laden</span></footer>
+</div>
+<dialog id="dl" class="dlg" aria-label="Schritte"></dialog>
+<dialog id="set" class="dlg" aria-label="Einstellungen"></dialog>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
