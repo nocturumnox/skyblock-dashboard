@@ -7,6 +7,7 @@ the server again when the window closes. A server that is already running is reu
 
   skyblock-planner                    open the window (a second call brings the open window to the front)
   skyblock-planner --demo             open with the sample profile
+  skyblock-planner --merkzettel       open it at the Merkzettel (the Preis-Wächter's notifications do this)
   skyblock-planner --snapshot F.png   render once without showing a window, save a PNG and quit (test)
 
 Needs: python-gobject, gtk3, webkit2gtk-4.1 and Node.js 20+.
@@ -32,6 +33,7 @@ WEB_DATA = os.path.join(XDG_DATA, "skyblock-dashboard", "webview")    # keeps th
 WEB_CACHE = os.path.join(XDG_CACHE, "skyblock-dashboard", "webview")
 SERVER_LOG = os.path.join(XDG_CACHE, "skyblock-dashboard", "server.log")
 DEMO = "--demo" in sys.argv
+ZETTEL = "--merkzettel" in sys.argv
 SNAPSHOT = sys.argv[sys.argv.index("--snapshot") + 1] if "--snapshot" in sys.argv else None
 BG = "#0E1116"
 
@@ -186,7 +188,7 @@ class PlannerWindow(Gtk.ApplicationWindow):
         self.status.get_style_context().add_class("sbp-error")
 
     def open_ui(self):
-        self.web.load_uri(self.url + ("/?player=demo" if DEMO else "/"))
+        self.web.load_uri(self.url + ("/?player=demo" if DEMO else "/") + ("#zettel" if ZETTEL else ""))
 
     # ---- web view
     def on_load(self, web, ev):
@@ -269,6 +271,8 @@ class App(Gtk.Application):
             self.win.show_all()
         elif "--demo" in cl.get_arguments():
             self.win.web.load_uri(self.win.url + "/?player=demo")
+        elif "--merkzettel" in cl.get_arguments() and self.win.web.get_uri():
+            self.win.web.load_uri(self.win.web.get_uri().split("#")[0] + "#zettel")
         self.win.present()
         return 0
 

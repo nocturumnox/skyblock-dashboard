@@ -10,6 +10,7 @@ import { loadPrices, buildPriceBook } from './sources/prices.js';
 import { lowestBinStatus, resetLowestBinState } from './sources/lowestbin.js';
 import { demoProfiles, demoMuseum, demoGarden, demoElection, demoHistory, demoBazaar, DEMO_LOWEST_BIN, DEMO_UUID } from './demo/demo-data.js';
 import { getProfiles, getCollectionsResource, getMuseum, getGarden, getElection } from './sources/hypixel.js';
+import { saveWeekImage } from './pictures.js';
 import { saveSnapshot, snapshotOf, historyReport } from './history.js';
 import { pickProfile, summarizeMember, ownedIds } from './analysis/profile.js';
 import { resolvePlayer } from './sources/mojang.js';
@@ -19,6 +20,7 @@ import { makeCoster, obtainInfo } from './analysis/obtain.js';
 import { invalidate } from './cache.js';
 import { getScStats, getScCombined, getScInventory, pruneSkycryptCache } from './sources/skycrypt.js';
 import { fromSkycrypt } from './analysis/skycrypt-adapter.js';
+import { watchRoutes, startWatcher } from './watch/api.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const PUBLIC = path.join(ROOT, 'public');
@@ -48,8 +50,8 @@ function send(res, code, body) {
   res.end(JSON.stringify(body));
 }
 
-async function readBody(req) {
-  let s = ''; for await (const c of req) { s += c; if (s.length > 1e5) throw new Error('Body too large'); }
+async function readBody(req, max = 1e5) {
+  let s = ''; for await (const c of req) { s += c; if (s.length > max) throw new Error('Body too large'); }
   return s ? JSON.parse(s) : {};
 }
 
@@ -104,6 +106,11 @@ async function loadProfileData(uuid, wanted, n) {
 const routes = {
   'GET /api/status': async () => ({ config: publicConfig(cfg), neu: neu ? { items: neu.items.size } : null, neuError, neuLoading: Boolean(neuLoading), lowestBin: lowestBinStatus() }),
   'POST /api/config': async (req) => { cfg = saveConfig(await readBody(req)); setLang(cfg.lang); return publicConfig(cfg); },
+  'POST /api/week-image': async (req) => {
+    // JSON only: another website open in a browser cannot send that here without asking first
+    if (!/^application\/json\b/.test(req.headers['content-type'] || '')) throw Object.assign(new Error($t`JSON expected`), { status: 415 });
+    return saveWeekImage(await readBody(req, 8e6));
+  },
   'POST /api/refresh': async () => { invalidate(''); resetLowestBinState(); await getNeu(true); return { ok: true, items: neu.items.size }; },
   'GET /api/player': async (req, url) => {
     const q = url.searchParams.get('name') || cfg.username;
@@ -149,10 +156,15 @@ const routes = {
   },
 };
 
+Object.assign(routes, watchRoutes({ getNeu, getPrices, readBody }));
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const key = `${req.method} ${url.pathname}`;
   if (routes[key]) {
+    // Other websites in your browser must not change anything here.
+    const from = req.headers.origin;
+    if (req.method !== 'GET' && from && from !== `http://${req.headers.host}`) { send(res, 403, { error: 'Not allowed from another site' }); return; }
     try { send(res, 200, await routes[key](req, url)); } catch (e) {
       console.error(`[api] ${key}:`, e.message);
       send(res, e.status && e.status >= 400 && e.status < 600 ? e.status : 500, { error: e.message });
@@ -178,4 +190,5 @@ server.listen(cfg.port, '127.0.0.1', () => {
   console.log(`SkyBlock Dashboard on http://127.0.0.1:${cfg.port}`);
   getNeu().catch((e) => console.error('[neu] initial load failed:', e.message));
   pruneSkycryptCache().catch(() => {});
+  startWatcher();
 });

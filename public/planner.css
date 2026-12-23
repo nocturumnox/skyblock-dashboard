@@ -82,3 +82,16 @@ dialog ol{margin:14px 0 18px;padding-left:22px;display:flex;flex-direction:colum
 @media(max-width:760px){#det .card{overflow-x:auto}#det .t{font-size:13px}}
 .stat .v small{font-size:.6em;font-weight:600;color:var(--muted)}
 .lang{background:none;border:1px solid var(--line2);border-radius:6px;color:var(--muted);font:inherit;padding:2px 8px;cursor:pointer}.lang:hover{color:var(--hi)}
+/* Preis-Wächter */
+.wgap{display:flex;align-items:center;gap:10px;white-space:nowrap}.wgap .bar{flex:0 0 70px;height:5px;margin:0}.wgap .bar>i{background:#7cb7ff}.wgap .bar.full>i{background:var(--accent)}.wgap span{font-size:13px}
+.tgl{width:44px;height:36px;padding:7px 3px;border:0;background:none;cursor:pointer}.tgl i{display:block;width:38px;height:22px;padding:3px;border-radius:99px;background:#343a46}.tgl i::after{content:"";display:block;width:16px;height:16px;border-radius:99px;background:var(--soft)}
+.tgl[aria-checked=true] i{background:var(--accent)}.tgl[aria-checked=true] i::after{margin-left:16px;background:#0f1115}
+.stat.won{background:#15261d;border-color:#28553c}.stat.won .v{color:var(--good)}
+.wcard .kv{margin-bottom:8px}.wcard .kv b{font-size:24px}.wchart{display:block;width:100%;height:auto}.wcard .ends{margin-top:2px}.wcard .wl{display:block;margin:14px 0 5px;font-size:13px;color:var(--soft)}.wcard .fld{width:100%;min-height:42px;font-size:16px;font-weight:700}
+.wcard p.bad,#w-m.bad{color:var(--bad)}.wcard .acts{margin-top:8px}.wnone{margin:10px 0}
+.wbox{flex-direction:row!important;align-items:center;gap:12px!important;color:var(--text)!important;font-size:14px!important;cursor:pointer}.wbox input{width:22px;height:22px;flex:none;margin:0}.wbox small{display:block;font-size:13px;color:var(--muted)}
+.set .wbox+.two label{min-width:0}
+
+/* Coins/h */
+.cp-bar{display:flex;gap:2px;height:12px;min-width:140px}.cp-bar i{background:#7cb7ff;border-radius:2px}.cp-bar em{background:#2f4666;border-radius:0 4px 4px 0}tr.sel .cp-bar i{background:var(--accent)}tr.sel .cp-bar em{background:#28553c}
+.stats.cp-top{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.cp-best{background:#15261d;border-color:#28553c}.cp-top .seg button{min-height:30px;padding:0 10px;font-size:13px}.tb input[type=range]{width:100px;accent-color:var(--accent)}.tb label b{min-width:38px;color:var(--hi)}

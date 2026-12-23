@@ -16,6 +16,8 @@ All screenshots show the built-in demo profile. You can open it without an API k
 
 Your SkyBlock level next to the highest level possible right now (626, checked December 2026), coins, skill average, Magical Power, Catacombs and attributes, with the change over the last week. Below that: the best next step in every area, and progress for skills, slayers, trees, dungeon classes and collections.
 
+The switch **Today | Week** above the overview opens the weekly recap: XP, coins and Magical Power of the last finished week against the one before, the biggest jumps, your pace to a target level and a focus for the next week. **Save as picture** writes a PNG into your pictures folder. The app only records days on which you open it, so other days show as gaps.
+
 ### Skills
 
 Every skill with its most important stats. Each stat shows what you have now and every upgrade that raises it (reforges, enchants, gemstones, attributes, pets, new gear), ranked by coins per point and cut off at your budget or at a target value. Click an upgrade for the steps. Dungeons and Magical Power are at the end of the same list.
@@ -53,6 +55,12 @@ Which pet and attributes fit leveling, farming, coins and more, what you already
 Everything you ticked, grouped by Bazaar, Auction House, crafting and NPC, with the total against your budget. Ticks, corrections and your budget are saved per profile.
 
 ![Shopping list grouped by where to buy](docs/screenshots/shopping-list.png)
+
+### Price watcher
+
+On the list, every item that has a single price gets a target price and a switch (10 items at most). A small background service checks the public Bazaar and Auction House prices, also while the planner is closed, and sends a desktop notification when a target is reached. It only notifies: you always buy in game yourself. It needs a notification service such as `dunst`, and `xclip` or `wl-clipboard` helps the "copy command" button. It runs as the systemd user service `skyblock-price-watcher`; check it with `journalctl --user -u skyblock-price-watcher`. Its settings are under "Watcher settings" on the list, its data in `~/.local/share/skyblock-dashboard/watch*.json`.
+
+For pets the cheapest offer counts, whatever level it has. The price chart starts when you switch an item on.
 
 ### Keyboard
 

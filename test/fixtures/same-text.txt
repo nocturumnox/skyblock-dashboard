@@ -42,6 +42,7 @@ Foraging
 Galatea.
 Garden
 Gemstones
+Heart of the Forest
 Heart of the Mountain
 Hypixel
 Item

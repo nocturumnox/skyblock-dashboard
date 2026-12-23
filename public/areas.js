@@ -5,7 +5,7 @@ import { $t, $game, num, fmt, locale } from '/i18n.js';
 const RAR = { COMMON: 'Common', UNCOMMON: 'Uncommon', RARE: 'Rare', EPIC: 'Epic', LEGENDARY: 'Legendary', MYTHIC: 'Mythic', DIVINE: 'Divine', SPECIAL: 'Special', 'VERY SPECIAL': 'Very Special' };
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-export const ui = { tree: 0, perk: null, shF: 'open', shR: '', shS: 'cMax', shQ: '', shard: null, shN: 80, itC: '', itF: 'buy', itS: 'name', itQ: '', item: null, itN: 80, goal: 'damage' };
+export const ui = { home: 'day', week: '', wkLine: 'sbXp', tree: 0, perk: null, shF: 'open', shR: '', shS: 'cMax', shQ: '', shard: null, shN: 80, itC: '', itF: 'buy', itS: 'name', itQ: '', item: null, itN: 80, goal: 'damage' };
 
 export function makeAreas(h) {
   const { esc, card, TAG, extra, noted, chkU, state } = h;
@@ -24,12 +24,12 @@ export function makeAreas(h) {
   function shardRow(s) {
     if (s.unit == null || !s.left) return null;
     const buy = Math.max(s.buy, 0);
-    return extra({ u: `shard-${s.key}`, id: `shard-${s.key}`, n: $t`${s.name} bis Stufe ${s.max}`, on: $t`Attribut`, a: 1, stat: null, g: 0, p: 0, c: Math.round(s.cMax), ah: false, buy: `${num(buy)} ${s.shard} Shard`, cmd: `${s.shard} Shard`,
+    return extra({ u: `shard-${s.key}`, id: `shard-${s.key}`, n: $t`${s.name} bis Stufe ${s.max}`, on: $t`Attribut`, a: 1, stat: null, g: 0, p: 0, c: Math.round(s.cMax), ah: false, w: buy ? { parts: [[s.pid, 1]], q: buy, unit: s.unit } : null, buy: `${num(buy)} ${s.shard} Shard`, cmd: `${s.shard} Shard`,
       t: $t`Du hast Stufe ${s.level}`, steps: [buy ? $t`${num(buy)} ${s.shard} Shards im Bazaar kaufen` : $t`Du hast schon alle Shards`, $t`In die Hunting Box legen (Rechtsklick mit dem Shard)`, $t`In der Hunting Box einlösen`] });
   }
   const WAY = { bazaar: 'bz', ah: 'ah', npc: 'npc' };
   function itemRow(id, name, unit, way, t = '') {
-    return extra({ u: `item-${id}`, id: `item-${id}`, n: name, on: $t`Item`, stat: null, g: 0, p: 0, c: Math.round(unit), ah: way === 'ah', craft: way === 'cr', npc: way === 'npc', buy: `1 ${name}`, cmd: name, t,
+    return extra({ u: `item-${id}`, id: `item-${id}`, n: name, on: $t`Item`, stat: null, g: 0, p: 0, c: Math.round(unit), ah: way === 'ah', craft: way === 'cr', npc: way === 'npc', w: way === 'cr' || way === 'npc' ? null : { parts: [[id, 1]], q: 1, unit }, buy: `1 ${name}`, cmd: name, t,
       steps: [way === 'cr' ? $t`Zutaten kaufen und im Recipe Book craften` : way === 'npc' ? $t`Beim NPC kaufen` : $t`Im ${way === 'ah' ? $t`Auktionshaus` : 'Bazaar'} kaufen`, $t`Benutzen oder anziehen`] });
   }
 
@@ -51,6 +51,7 @@ export function makeAreas(h) {
 
   function nextSteps() {
     const d = D(); const out = []; const add = (what, why, cost, go) => out.push({ what, why, cost, go });
+    const f = h.week().currentFocus(); if (f) add(f.what, f.why, '', f.go);
     for (const [i, t] of d.trees.entries()) {
       const s = t.steps[0]; if (s) add(`${s.name} ${s.from} → ${s.to}`, `${t.short}, ${s.text}`, `${fmt(s.cost)} ${h.short(s.currency)}`, `perk:${i}:${s.key}`);
       if (t.tokens && t.unlock[0]) add($t`${t.unlock[0].name} freischalten`, $t`${t.short}, ${t.tokens === 1 ? $t`1 Token` : $t`${t.tokens} Tokens`} übrig`, $t`1 Token`, `perk:${i}:${t.unlock[0].key}`);
@@ -75,10 +76,11 @@ export function makeAreas(h) {
   }
   const line = (l, v, p, go, s = '') => `<${go ? `button type="button" data-hit="${go}"` : 'div'} class="ml"><b>${l}</b><span class="lvl">${v}</span>${bar(p)}${s ? `<small>${s}</small>` : ''}</${go ? 'button' : 'div'}>`;
   function overview() {
+    if (ui.home === 'week') return h.week().page();
     const d = D(); const s = d.summary; const dg = d.dungeons; const sk = h.skills(); const avg = sk.reduce((a, x) => a + x.level, 0) / sk.length; const N = nextSteps(); const sh = d.shards;
     const cls = dg.classes; const cAvg = cls.length ? cls.reduce((a, c) => a + c.level, 0) / 5 : 0; const cat = Object.fromEntries(d.breakdown.categories.map((c) => [c.key, c]));
     const mus = (d.museum?.categories || []).filter((c) => c.key !== 'special'); const musAll = mus.reduce((a, c) => a + c.total, 0); const g = d.garden;
-    return `<div class="dash" data-sc="m"><div class="stats">
+    return `<div class="dash" data-sc="m"><div class="tb wk-top">${h.week().tabs()}</div><div class="stats">
       ${statCard($t`SkyBlock-Level`, `${num(s.sbLevel)}<small> / ${num(d.plan.maxLevel)}</small>`, `${bar(s.sbXp / d.plan.maxXp)}${delta('sbXp', (v) => `${num(v)} XP`) || $t`${num(100 - (s.sbXp % 100))} XP bis ${s.sbLevel + 1}`}`)}
       ${statCard($t`Coins`, fmt((s.purse || 0) + (s.bank || 0)), delta('coins', fmt) || (s.bank == null ? $t`Bank nicht sichtbar` : $t`davon Bank ${fmt(s.bank)}`))}
       ${statCard($t`Skill-Schnitt`, num(Math.round(avg * 10) / 10), delta('skillAvg') || $t`${sk.filter((x) => x.level >= x.max).length} von ${sk.length} auf Maximum`)}

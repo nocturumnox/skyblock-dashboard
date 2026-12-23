@@ -17,7 +17,7 @@ export function shardReport({ summary, neu, prices }) {
     const toNext = level < costs.length ? used + costs[level] - have : 0; const left = Math.max(0, total - have);
     const p = prices.buy(a.bazaarName); const unit = p?.unit ?? null;
     const lore = clean((neu.item(a.internalName)?.lore || []).join(' ')).split(/ ?You can /)[0].replace(new RegExp(`^${a.abilityName.replace(/[^\w ]/g, '.')} (I|1) `), '');
-    list.push({ key, name: a.abilityName, shard: a.displayName, code: a.shardId || '', rarity: a.rarity, rank: RANK.indexOf(a.rarity), family: (a.family || []).join(', '), align: a.alignment || '',
+    list.push({ key, pid: a.bazaarName, name: a.abilityName, shard: a.displayName, code: a.shardId || '', rarity: a.rarity, rank: RANK.indexOf(a.rarity), family: (a.family || []).join(', '), align: a.alignment || '',
       level, max: costs.length, have: Math.min(have, total), total, box, toNext, left, buy: Math.max(0, left - box), unit, order: p?.orderUnit ?? null,
       cNext: unit == null || !left ? null : Math.max(0, toNext - box) * unit, cMax: unit == null || !left ? null : Math.max(0, left - box) * unit, text: $game(lore), steps: costs });
   }

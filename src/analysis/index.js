@@ -18,6 +18,7 @@ import { mayorReport } from './mayor.js';
 import { skillPlan } from './skillplan.js';
 import { treesReport } from './trees.js';
 import { shardReport } from './shards.js';
+import { coinsReport } from './coins.js';
 
 export function analyze({ profilesResp, museumResp = null, gardenResp = null, electionResp = null, uuid, name, wantedProfile, neu, prices, collectionsResource, cfg }) {
   const { profile, member, list } = pickProfile(profilesResp, uuid, wantedProfile);
@@ -44,8 +45,9 @@ export function analyze({ profilesResp, museumResp = null, gardenResp = null, el
   const trees = treesReport({ summary, neu });
   const shards = shardReport({ summary, neu, prices });
   const skillplan = skillPlan({ summary, trees, neu, prices, coster, owned, gardenResp });
+  const coins = coinsReport({ summary, neu, prices, gardenResp, garden, skillplan });
   const { items, attributeStacks, shardsOwned, forestTree, ...lean } = summary;
   const inventoryCounts = Object.fromEntries(Object.entries(items).map(([k, v]) => [k, v.length]));
   const equipped = { armor: items.armor.map((i) => i.name), equipment: items.equipment.map((i) => i.name), activePet: summary.pets.find((p) => p.active) || null };
-  return { skillplan, trees, shards, magicalPower, pets, garden, hotm, bestiary, mayor, museum, slayers, dungeons, profiles: list, summary: { ...lean, inventoryCounts, equipped }, breakdown, plan, gear, accessories, minions, collections, priceWarnings: prices.warnings };
+  return { coins, skillplan, trees, shards, magicalPower, pets, garden, hotm, bestiary, mayor, museum, slayers, dungeons, profiles: list, summary: { ...lean, inventoryCounts, equipped }, breakdown, plan, gear, accessories, minions, collections, priceWarnings: prices.warnings };
 }

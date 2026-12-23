@@ -2,6 +2,9 @@
 // this file only filters them by budget or goal and remembers what you ticked. The older screens are in classic.html.
 import { $t, $game, num, fmt, parseCoins as parse, parseNum, locale, getLang, LANGS, switchLang, translatePage } from '/i18n.js';
 import { makeAreas, ui } from '/areas.js';
+import { makeWeek } from '/week.js';
+import { makeWatch } from '/watch.js';
+import { makeCoins } from '/coins.js';
 
 const $ = (s, e = document) => e.querySelector(s);
 const $$ = (s, e = document) => [...e.querySelectorAll(s)];
@@ -124,7 +127,9 @@ function skillList(O) {
   const nxt = (x) => { const r = step(x); return r ? $t`+${num(r.g)} ${name(r.stat)} für ${fmt(r.c)}` : $t`Nichts zu kaufen, nur leveln`; };
   return `<div class="card slist" data-sc="l"><div class="card-head"><h2>${$t`Skills`}</h2></div><div class="tb" style="padding:0 10px"><select id="ord" style="width:100%" aria-label="${$t`Skills sortieren`}">${Object.entries(ORD).map(([k, v]) => `<option value="${k}" ${k === ord ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></div><div>${O.map((x) => `<button type="button" id="s-${x.id}" data-sk="${x.id}" ${x.id === sk ? 'aria-current="true"' : ''}><b>${x.name}</b><span class="lvl">${x.known ? `${x.level} / ${x.max}` : $t`unbekannt`}</span>${bar(x)}<small>${nxt(x)}</small></button>`).join('')}</div><h3>${$t`Außerdem`}</h3>${[['dung', $t`Dungeons`, $t`Catacombs ${data.dungeons.catacombs.level}`, $t`${data.dungeons.missingFirstClears.length} erste Siege offen`, data.dungeons.catacombs.level / 50], ['mp', $t`Magical Power`, num(data.summary.magicalPower), $t`noch +${num(data.accessories.potentialMp)} möglich`, data.summary.magicalPower / Math.max(1, data.summary.magicalPower + data.accessories.potentialMp)]].map(([k, n, v, t, p]) => `<button type="button" id="s-${k}" data-sk="${k}" ${sk === k ? 'aria-current="true"' : ''}><b>${n}</b><span class="lvl">${v}</span><div class="bar"><i style="width:${100 * p}%"></i></div><small>${t}</small></button>`).join('')}</div>`;
 }
+const C = makeCoins({ esc, card, data: () => data, redraw: () => draw() });
 const V = {
+  coins: () => C.view(),
   home: () => A.overview(),
   perks: () => A.perks(),
   shards: () => A.shards(),
@@ -159,11 +164,7 @@ const V = {
     ${card($t`Attribute dazu`, L.attrs.length ? `<table class="t"><thead><tr><th>${$t`Attribut`}</th><th class="hm">${$t`Stufe`}</th><th class="n">${$t`Gewinn`}</th><th class="n">${$t`Preis`}</th><th class="c">${$t`Merken`}</th></tr></thead><tbody>${L.attrs.map((a) => { const r = byId(a.row); return r && !own.has(r.u) ? `<tr ${cls(r)}><td>${link(r)}<div class="sub">${sub(r)}</div></td><td class="hm">${a.level} / ${a.max}</td><td class="n good">+${num(r.g)}<div class="sub">${name(r.stat)}</div></td><td class="n hi">${fmt(r.c)}</td><td class="c chk">${chk(r)}</td></tr>` : `<tr><td class="hi">${esc(a.name)}</td><td class="hm">${a.level} / ${a.max}</td><td></td><td class="n">${a.level || r ? ok() : `<span class="muted">${$t`kein Angebot`}</span>`}</td><td></td></tr>`; }).join('')}</tbody></table>` : `<p class="soft" style="margin:0">${$t`Hier zählt zuerst das Pet.`}</p>`)}</div>${side()}</div>`;
   },
   zettel() {
-    const N = [...note.keys()].map((u) => byBuy(u)); const open = N.filter((r) => !own.has(r.u)); const sum = (l) => l.reduce((a, r) => a + (own.has(r.u) ? 0 : r.c), 0);
-    const c = sum(N); const rest = budget - c; const gone = (r) => !r.x && !ROWS.some((x) => x.u === r.u);
-    const gain = (r) => { const G = ROWS.filter((x) => x.u === r.u && x.stat && x.g > 0); return (G.length ? G : r.stat ? [r] : []).map((x) => `<span class="good">+${num(x.g)}</span> ${name(x.stat)}`).join('<br>') || esc(uses(r)[0] || (r.x ? r.t || r.on : '')); };
-    const T = (h, l) => (l.length ? card(h, `<table class="t"><thead><tr><th class="c">${$t`Erledigt`}</th><th>${$t`Kaufen`}</th><th class="hm">${$t`Bringt`}</th><th class="n">${$t`Preis`}</th><th></th></tr></thead><tbody>${l.map((r) => `<tr ${cls(r, own.has(r.u) ? 'done' : '')}><td class="c chk"><input type="checkbox" id="n-${esc(r.id)}" data-own="${esc(r.u)}" ${own.has(r.u) ? 'checked' : ''} aria-label="${$t`${esc(r.buy)} erledigt`}"></td><td>${link(r, r.buy)}<div class="sub">${gone(r) && !own.has(r.u) ? $t`Wird nicht mehr vorgeschlagen. Wenn du es schon hast, abhaken.` : $t`Danach: ${esc(r.a ? r.steps[1] : r.steps.at(-1))}`}</div></td><td class="hm">${gain(r)}</td><td class="n hi">${fmt(r.c)}</td><td class="n"><button type="button" class="btn ghost small" data-rm="${esc(r.u)}">${$t`Entfernen`}</button></td></tr>`).join('')}</tbody></table>`, `<span class="muted">${$t`noch ${fmt(sum(l))}`}</span>`) : '');
-    return `<div class="cols wide"><div class="col" data-sc="m"><div class="stats">${[[$t`Noch zu kaufen`, open.length, $t`${N.length - open.length} erledigt`], [$t`Kosten`, fmt(c), $t`Budget ${fmt(budget)}`], [rest < 0 ? $t`Es fehlen` : $t`Danach übrig`, fmt(Math.abs(rest)), rest < 0 ? $t`mehr als dein Budget` : $t`vom Budget`]].map((x) => `<div class="card stat"><div class="l">${x[0]}</div><div class="v">${x[1]}</div><div class="s">${x[2]}</div></div>`).join('')}</div>${N.length ? T($t`Im Bazaar`, N.filter((r) => place(r) === 'bz')) + T($t`Im Auktionshaus`, N.filter((r) => place(r) === 'ah')) + T($t`Craften`, N.filter((r) => place(r) === 'cr')) + T($t`Beim NPC`, N.filter((r) => place(r) === 'npc')) + `<div class="acts"><button type="button" class="btn ghost small" data-copy="${esc(open.map((r) => `${r.buy}, ${fmt(r.c)}`).join('\n'))}"><span>${$t`Liste kopieren`}</span></button>${N.length > open.length ? `<button type="button" class="btn ghost small" data-clr>${$t`Erledigte entfernen`}</button>` : ''}</div>` : `<div class="card empty">${$t`Noch leer. Setz bei einem Upgrade den Haken unter „Merken“.`}</div>`}</div>${side()}</div>`;
+    return `<div class="cols wide"><div class="col" data-sc="m">${W.list(budget)}</div><div class="col side3" data-sc="r">${W.panel(sel)}<div class="card det">${detail(sel)}</div></div></div>`;
   },
 };
 const CUR = { MITHRIL: 'Mithril Powder', GEMSTONE: 'Gemstone Powder', GLACITE: 'Glacite Powder', FOREST_WHISPERS: 'Forest Whispers', DESERT_WHISPERS: 'Desert Whispers' };
@@ -171,7 +172,18 @@ const ISLE = { dynamic: 'Private Island', hub: 'Hub', mining_1: 'Gold Mine', min
 const A = makeAreas({ esc, card, TAG, statName: (s) => plan.stats[s]?.name || s, currency: (c) => CUR[c] || c, short: (c) => (CUR[c] || c).replace(' Whispers', ''),
   extra: (r) => { const x = { ...r, x: 1 }; EXTRA.set(x.u, x); if (note.has(x.u)) note.set(x.u, x); return x; }, noted: (u) => note.has(u), chkU: (r) => chk(r),
   skills: () => SK, neediest: () => { const s = [...SK].sort(ORD.need[1]).find((x) => step(x)); return s && { skill: s, step: step(s) }; }, place: (p) => ISLE[p] || p,
-  notedKeys: () => [...note.keys()], state: () => ({ data, budget, items, itemsError, info, rate, ziel }) });
+  week: () => WK, notedKeys: () => [...note.keys()], state: () => ({ data, budget, items, itemsError, info, rate, ziel }) });
+const WK = makeWeek({ esc, card, ui, profileKey, state: () => ({ data }), redraw: () => draw(),
+  save: (body) => api('/api/week-image', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }) });
+const W = makeWatch({ esc, api, card, link, tag, cls, redraw: () => { if (plan) draw(); }, demo: () => Boolean(data?.summary.demo), active: () => view === 'zettel' && Boolean(plan), rows: () => [...note.keys()].map(byBuy), done: (r) => own.has(r.u), select: (id) => { sel = id; },
+  gone: (r) => !r.x && !ROWS.some((x) => x.u === r.u),
+  gain: (r) => { const G = ROWS.filter((x) => x.u === r.u && x.stat && x.g > 0); return (G.length ? G : r.stat ? [r] : []).map((x) => `<span class="good">+${num(x.g)}</span> ${name(x.stat)}`).join(', ') || esc(uses(r)[0] || (r.x ? r.t || r.on : '')); } });
+setInterval(() => { if (view === 'zettel' && plan && !document.hidden) W.load(); }, 60_000);
+/** What leaves the Merkzettel or is bought needs no watching any more. */
+function leaving(change) {
+  const before = [...note.keys()].filter((u) => !own.has(u)).map(byBuy); change();
+  const after = new Set([...note.keys()].filter((u) => !own.has(u))); W.drop(before.filter((r) => !after.has(r.u)));
+}
 const attrDone = (a) => { const r = byId(a.row); return a.level >= 5 || Boolean(r && own.has(r.u)); };
 /** What one loadout still needs: a pet when none of the listed ones is owned, and attributes below level V. */
 function lod(L) {
@@ -182,7 +194,7 @@ function lod(L) {
   return { L, pet, petOk, miss, missRows, n: 1 + L.attrs.length, sum: missRows.reduce((a, r) => a + r.c, 0) };
 }
 
-const NAV = { home: $t`Übersicht`, skills: $t`Skills`, perks: $t`Perks`, shards: $t`Shards`, items: $t`Items`, loadouts: $t`Loadouts`, zettel: $t`Merkzettel` };
+const NAV = { home: $t`Übersicht`, skills: $t`Skills`, coins: 'Coins/h', perks: $t`Perks`, shards: $t`Shards`, items: $t`Items`, loadouts: $t`Loadouts`, zettel: $t`Merkzettel` };
 function draw() {
   const f = document.activeElement?.id; const caret = document.activeElement?.dataset.uiq ? document.activeElement.selectionStart : null; const y = scrollY; const sc = {}; $$('[data-sc]').forEach((e) => { sc[e.dataset.sc] = e.scrollTop; });
   const open = [...note.keys()].filter((u) => !own.has(u));
@@ -235,12 +247,13 @@ async function load(player, profile = '') {
     localStorage.setItem('lastName', player);
     const m = store.get(profileKey(), {});
     own = new Set(m.own || []); note = new Map((m.note || []).map((r) => [r.u, r])); fix = m.v === 2 ? m.fix || {} : {}; rate = m.rate || {};
-    EXTRA.clear(); items = null; info = null; A.refreshNoted(); if ([...note.keys()].some((u) => u.startsWith('item-'))) loadItems();
+    EXTRA.clear(); WK.reset(); items = null; info = null; A.refreshNoted(); if ([...note.keys()].some((u) => u.startsWith('item-'))) loadItems();
     for (const [u] of note) { const r = ROWS.find((x) => x.u === u); if (r) note.set(u, r); else if ((m.lang || 'de') !== getLang()) { const x = note.get(u); note.set(u, { ...x, n: x.cmd, buy: x.cmd, on: '', t: '', steps: [] }); } }
     budgetSet = Boolean(m.budget); budget = m.budget || Math.max(1e5, Math.floor((d.summary.purse || 0) + (d.summary.bank || 0)));
     if (!S(sk) && !AREA2[sk]) { sk = order()[0].id; st = S(sk).stats[0]; }
     lo = Math.min(lo, LO.length - 1);
     if (!byId(sel)) sel = st ? rows(st)[0]?.id : null; if (view === 'items') loadItems();
+    if (view === 'zettel') sel = firstNoted(); W.reset();
   } catch (e) { if (seq !== loadSeq) return; error = e.message; }
   loading = false; await refreshStatus();
   $('#foot').innerHTML = data ? `${data.summary.demo ? $t`Beispielprofil` : $t`Stand ${new Date().toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })} Uhr`} <button type="button" data-reload>${$t`Neu laden`}</button>` : '';
@@ -292,7 +305,7 @@ function setUi(kv) {
   const i = kv.indexOf('='); const k = kv.slice(0, i); const v = kv.slice(i + 1);
   ui[k] = typeof ui[k] === 'number' ? +v : v;
   if (k === 'tree') ui.perk = null; if (k === 'itC') ui.itN = 80;
-  draw(); if (k === 'item') { info = null; loadInfo(v); }
+  if (k === 'week') WK.reset(); draw(); if (k === 'home') top0(); if (k === 'item') { info = null; loadInfo(v); }
   if (['perk', 'shard', 'item'].includes(k)) { const r = $('[data-sc=r]'); if (r) r.scrollTop = 0; if (small()) sideDialog(); }
   if (k === 'tree' || k === 'itC') { top0(); narrowTo('#det'); }
 }
@@ -305,9 +318,10 @@ function show(id) {
 }
 const pick = (x) => { sk = x; if (AREA2[x]) { st = null; sel = null; return; } [st] = S(x).stats; sel = st && rows(st)[0]?.id; };
 const toLo = (i) => { lo = i; const D = lod(LO[i]); sel = (D.missRows[0] || byId(D.pet.row) || byId(D.L.attrs[0]?.row))?.id; };
+const firstNoted = () => { const u = [...note.keys()].find((x) => !own.has(x)) || [...note.keys()][0]; return u && byBuy(u).id; };
 function go(v) {
   view = v; if (v === 'items') loadItems();
-  if (v === 'skills') sel = st && rows(st)[0]?.id; else if (v === 'loadouts') toLo(lo); else if (v === 'zettel') { const u = [...note.keys()].find((x) => !own.has(x)) || [...note.keys()][0]; sel = u && byBuy(u).id; }
+  if (v === 'skills') sel = st && rows(st)[0]?.id; else if (v === 'loadouts') toLo(lo); else if (v === 'zettel') { sel = firstNoted(); W.load(); }
   draw(); top0(); scrollTo(0, 0);
 }
 function find() {
@@ -349,20 +363,21 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('button,a');
   if (!b) { if (e.target.closest('input,select,label')) return; const t = e.target.closest('[data-row],[data-ui]'); if (t) t.dataset.ui ? setUi(t.dataset.ui) : show(t.dataset.row); return; }
   const d = b.dataset; const close = () => $('#dl').open && $('#dl').close();
-  if (d.hit) hit(d.hit); else if (d.ui) setUi(d.ui); else if (d.how) show(d.how); else if ('x' in d) b.closest('dialog').close(); else if (d.copy) copy(b, d.copy);
+  if (d.w) W.click(d.w, $('#set')); else if (d.hit) hit(d.hit); else if (d.ui) setUi(d.ui); else if (d.how) show(d.how); else if ('x' in d) b.closest('dialog').close(); else if (d.copy) copy(b, d.copy);
   else if (d.v) { e.preventDefault(); if (plan) go(d.v); } else if ('settings' in d) openSettings(); else if ('reload' in d) reload();
   else if ('demo' in d) { $('#set').close(); sk = null; load('demo'); } else if ('hidekey' in d) { localStorage.setItem('keyNoticeHidden', status.config.keyStatus.savedAt); draw(); }
   else if ('purse' in d) { budgetSet = false; budget = Math.max(1e5, Math.floor((data.summary.purse || 0) + (data.summary.bank || 0))); $('#set').close(); redraw(); }
   else if (d.sk) { pick(d.sk); draw(); top0(); narrowTo('#det'); } else if (d.lz) { toLo(+d.lz); draw(); top0(); narrowTo('[data-sc=m]'); }
   else if (d.st) { st = d.st; sel = rows(st)[0]?.id; draw(); } else if (d.lo) { view = 'loadouts'; toLo(LO.findIndex((L) => L.skill === d.lo)); draw(); top0(); }
   else if (d.mode) { mode = d.mode; draw(); } else if (d.sort) { sort = d.sort; draw(); }
-  else if (d.mk) { tog(d.mk); close(); redraw(); } else if (d.done) { own.has(d.done) ? own.delete(d.done) : own.add(d.done); close(); redraw(); }
-  else if (d.all) { d.all.split('|').forEach((u) => note.has(u) || tog(u)); redraw(); } else if (d.rm) { note.delete(d.rm); redraw(); }
+  else if (d.mk) { leaving(() => tog(d.mk)); close(); redraw(); } else if (d.done) { leaving(() => (own.has(d.done) ? own.delete(d.done) : own.add(d.done))); close(); redraw(); }
+  else if (d.all) { d.all.split('|').forEach((u) => note.has(u) || tog(u)); redraw(); } else if (d.rm) { leaving(() => note.delete(d.rm)); redraw(); }
   else if ('clr' in d) { [...note.keys()].forEach((u) => own.has(u) && note.delete(u)); redraw(); }
 });
 document.addEventListener('change', (e) => {
   const t = e.target; const d = t.dataset;
-  if (d.own) own.has(d.own) ? own.delete(d.own) : own.add(d.own); else if (d.note) tog(d.note);
+  if (d.wr) { W.typed(t); return; }
+  if (d.own) leaving(() => (own.has(d.own) ? own.delete(d.own) : own.add(d.own))); else if (d.note) leaving(() => tog(d.note));
   else if (t.id === 'bi') { const v = parse(t.value); if (v > 0) { budget = v; budgetSet = true; } } else if (t.id === 'go') goal[st] = +t.value || 0;
   else if (t.id === 'fx') { const v = parseNum(t.value); if (Number.isFinite(v)) fix[st] = Math.round((v - (now(st) - (fix[st] || 0))) * 100) / 100; }
   else if (d.uisel) { ui[d.uisel] = t.value; $$('[data-sc=m]').forEach((x) => { x.scrollTop = 0; }); }
@@ -381,7 +396,7 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   const typing = /SELECT|TEXTAREA/.test(t.tagName) || (t.tagName === 'INPUT' && t.type !== 'checkbox');
-  if (typing || e.ctrlKey || e.metaKey || e.altKey || $('#dl').open || $('#set').open || !plan) return;
+  if (typing || e.ctrlKey || e.metaKey || e.altKey || $('dialog[open]') || !plan) return;
   if (Object.keys(NAV)[k - 1]) go(Object.keys(NAV)[k - 1]); else if (k === '/') { e.preventDefault(); $('#q').focus(); } else if (k === 'r') reload();
   else if (k === 'm' && ['perks', 'shards', 'items'].includes(view)) $('.side3 [data-mk]')?.click();
   else if (k === 'm') { const r = byId(sel) || [...note.values()].find((x) => x.id === sel); if (r) { tog(r.u); redraw(); } }
@@ -394,6 +409,10 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ---------- boot ----------
+// A notification of the Preis-Wächter opens the planner at #zettel.
+function fromHash() { if (location.hash !== '#zettel') return; history.replaceState(null, '', location.pathname + location.search); if (plan) go('zettel'); else view = 'zettel'; }
+addEventListener('hashchange', fromHash);
+fromHash();
 translatePage();
 $('#lang').textContent = getLang() === 'de' ? LANGS.en : LANGS.de;
 $('#lang').onclick = () => switchLang(getLang() === 'de' ? 'en' : 'de');

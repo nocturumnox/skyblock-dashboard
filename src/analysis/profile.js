@@ -100,6 +100,7 @@ export function summarizeMember({ profile, member, uuid, name, neu }) {
     hotm,
     collections: member.collection || {},
     unlockedCollTiers: member.player_data?.unlocked_coll_tiers || [],
+    farmingPerk: member.jacobs_contest?.perks?.double_drops || 0,
     craftedMinions: member.player_data?.crafted_generators || [],
     pets,
     items,

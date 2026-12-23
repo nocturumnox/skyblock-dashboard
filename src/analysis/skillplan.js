@@ -45,7 +45,7 @@ export function rarityOf(it, neu) {
   return TIERS[Math.min(TIERS.length - 1, base + (it.recomb ? 1 : 0))];
 }
 
-function reforgeIndex(neu) {
+export function reforgeIndex(neu) {
   const byName = new Map();
   for (const r of Object.values(neu.constants.reforges || {})) byName.set(reforgeKey(r.reforgeName), r);
   for (const r of Object.values(neu.constants.reforgestones || {})) byName.set(reforgeKey(r.reforgeName), r);
@@ -64,6 +64,24 @@ function enchantValue(neu, id, level, statName) {
   return m ? Number(m[1]) : 0;
 }
 
+/** One stat of one owned item: from its lore, or added up when there is none. */
+export function itemStat(it, stat, neu, reforges) {
+  const name = STATS[stat];
+  for (const raw of it.lore || []) {
+    const m = new RegExp(`^${name}: ([+-]?[\\d,.]+)`).exec(clean(raw));
+    if (m) return Number(m[1].replace(/,/g, '')) || 0;
+  }
+  if (it.lore?.some((l) => /^[A-Z][A-Za-z ]+: \+\d/.test(clean(l)))) return 0; // full lore, stat simply not on it
+  // Toolkit items come without lore: add up base stats, reforge, gems and enchants ourselves.
+  const rarity = rarityOf(it, neu);
+  let v = neu.item(it.id)?.stats?.[name] || 0;
+  v += reforges.get(reforgeKey(it.reforge))?.reforgeStats?.[rarity]?.[snake(stat)] || 0;
+  for (const [slot, q] of Object.entries(it.gems || {})) if (slot.startsWith(GEM_NAMES[stat] + '_')) v += gemValue(neu, GEM_NAMES[stat], q, rarity);
+  for (const e of ENCHANTS) if (e.stat === stat && !e.perVisitor && it.enchants?.[e.id.toLowerCase()]) v += enchantValue(neu, e.id, it.enchants[e.id.toLowerCase()], name);
+  if (stat === 'FF') v += it.dummies || 0;
+  return v;
+}
+
 export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = null, trees = [] }) {
   const reforges = reforgeIndex(neu);
   const visitors = gardenResp?.garden?.commission_data?.unique_npcs_served || 0;
@@ -75,6 +93,8 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
 
   // ---------- buying ----------
   const buy = (id) => { const b = prices.buy(id); return b ? { id, unit: b.unit, ah: b.source === 'ah' } : null; };
+  /** What the Preis-Wächter watches: price ids of one unit, how many units, price of one. */
+  const one = (b, q = 1) => ({ parts: [[b.id, 1]], q, unit: b.unit });
   const bookId = (id, level) => `ENCHANTMENT_${id}_${level}`;
   /** Cheapest way to an enchant level: the book itself, or 2^n lower books combined (up to level V). */
   const book = (id, level) => {
@@ -94,22 +114,7 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
 
   // ---------- owned gear ----------
   const all = Object.values(summary.items).flat().filter((it) => it?.id && !it.id.includes(';'));
-  function itemStat(it, stat) {
-    const name = STATS[stat];
-    for (const raw of it.lore || []) {
-      const m = new RegExp(`^${name}: ([+-]?[\\d,.]+)`).exec(clean(raw));
-      if (m) return Number(m[1].replace(/,/g, '')) || 0;
-    }
-    if (it.lore?.some((l) => /^[A-Z][A-Za-z ]+: \+\d/.test(clean(l)))) return 0; // full lore, stat simply not on it
-    // Toolkit items come without lore: add up base stats, reforge, gems and enchants ourselves.
-    const rarity = rarityOf(it, neu);
-    let v = neu.item(it.id)?.stats?.[name] || 0;
-    v += reforges.get(reforgeKey(it.reforge))?.reforgeStats?.[rarity]?.[snake(stat)] || 0;
-    for (const [slot, q] of Object.entries(it.gems || {})) if (slot.startsWith(GEM_NAMES[stat] + '_')) v += gemValue(neu, GEM_NAMES[stat], q, rarity);
-    for (const e of ENCHANTS) if (e.stat === stat && !e.perVisitor && it.enchants?.[e.id.toLowerCase()]) v += enchantValue(neu, e.id, it.enchants[e.id.toLowerCase()], name);
-    if (stat === 'FF') v += it.dummies || 0;
-    return v;
-  }
+  const stat_ = (it, stat) => itemStat(it, stat, neu, reforges);
   function bestGear(sk) {
     const best = new Map();
     for (const it of all) {
@@ -117,7 +122,7 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
       const s = slotOf(type);
       if (s.group === 'tool' && !sk.tool.some((t) => type === t || type.endsWith(' ' + t))) continue;
       let score = 0;
-      sk.set.forEach((stat, i) => { score += itemStat(it, stat) * (i ? 0.1 : 1); });
+      sk.set.forEach((stat, i) => { score += stat_(it, stat) * (i ? 0.1 : 1); });
       // A tool without the stat yet is still your tool; armor without it is not farming armor.
       if (s.group === 'tool') score += 0.001 * (1 + TIERS.indexOf(rarityOf(it, neu)));
       if (!(score > 0)) continue;
@@ -161,7 +166,7 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
   for (const sk of SKILLS) {
     const gear = bestGear(sk);
     gearOf[sk.id] = gear;
-    for (const stat of sk.stats) for (const g of ['armor', 'equipment', 'tool']) addPart(stat, groupName(gear, g), gear.filter((x) => x.group === g).reduce((a, x) => a + itemStat(x.it, stat), 0));
+    for (const stat of sk.stats) for (const g of ['armor', 'equipment', 'tool']) addPart(stat, groupName(gear, g), gear.filter((x) => x.group === g).reduce((a, x) => a + stat_(x.it, stat), 0));
     if (sk.id === 'farm') addPart('FF', $t`Set-Bonus`, fullSetBonus(gear.map((x) => x.it.id)));
 
     for (const group of ['armor', 'equipment', 'tool']) {
@@ -176,13 +181,13 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
       for (const e of ENCHANTS.filter((x) => x.skill === sk.id && x.slot === group)) enchantRows({ e, pieces, on, tag });
       if (sk.id === 'farm' && group === 'tool') {
         const it = pieces[0].it; const n = 5 - (it.dummies || 0); const b = buy('FARMING_FOR_DUMMIES');
-        if (n > 0 && b) push({ id: `dummies-${it.id}`, stat: 'FF', n: `Farming for Dummies ×${n}`, on, g: n, c: b.unit * n, ah: b.ah, grp: tag, buy: `${n} Farming for Dummies`, cmd: 'Farming for Dummies',
+        if (n > 0 && b) push({ id: `dummies-${it.id}`, stat: 'FF', n: `Farming for Dummies ×${n}`, on, g: n, c: b.unit * n, ah: b.ah, grp: tag, w: one(b, n), buy: `${n} Farming for Dummies`, cmd: 'Farming for Dummies',
           steps: [$t`${n} Bücher Farming for Dummies im Bazaar kaufen`, $t`Zum Amboss gehen`, $t`Bücher nacheinander auf das Werkzeug`] });
       }
       if (sk.id === 'wood') {
         const free = pieces.filter((x) => !/sweep/.test(x.it.boosters || '') && !(x.it.lore || []).some((l) => /sweep booster/i.test(l)));
         const b = buy('SWEEP_BOOSTER'); const n = free.length; const each = group === 'tool' ? 5 : group === 'armor' ? 3 : 2;
-        if (n && b) push({ id: `booster-${tag}`, stat: 'SW', n: `Sweep Booster${n > 1 ? ` ×${n}` : ''}`, on, g: each * n, c: b.unit * n, ah: b.ah, grp: tag, buy: `${n} Sweep Booster`, cmd: 'Sweep Booster',
+        if (n && b) push({ id: `booster-${tag}`, stat: 'SW', n: `Sweep Booster${n > 1 ? ` ×${n}` : ''}`, on, g: each * n, c: b.unit * n, ah: b.ah, grp: tag, w: one(b, n), buy: `${n} Sweep Booster`, cmd: 'Sweep Booster',
           steps: [$t`${n} Sweep Booster im Bazaar kaufen`, $t`Zum Amboss gehen`, n > 1 ? $t`Je einen Booster pro Teil` : $t`Mit dem Booster kombinieren`] });
       }
       if (sk.id === 'mine' && group === 'tool' && pieces[0].type.endsWith('DRILL')) engineRows(pieces[0], on, tag);
@@ -210,7 +215,7 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
       if (!b || meets(stone.internalName).length) continue;
       const name = neu.name(stone.internalName);
       options.push({ id: `reforge-${tag}-${stat}-${stone.internalName}`, stat, n: $t`${stone.reforgeName}-Reforge${n > 1 ? ` ×${n}` : ''}`, on, g: gain, c: b.unit * n + apply, ah: b.ah,
-        k: `reforge-${tag}`, u: `reforge-${tag}-${stone.internalName}`, grp: tag, t: old.size ? $t`Ersetzt ${[...old].join(', ')}` : '', buy: `${n} ${name}`, cmd: name,
+        k: `reforge-${tag}`, u: `reforge-${tag}-${stone.internalName}`, grp: tag, t: old.size ? $t`Ersetzt ${[...old].join(', ')}` : '', w: one(b, n), buy: `${n} ${name}`, cmd: name,
         steps: [$t`${n} ${name} ${b.ah ? $t`im Auktionshaus` : $t`im Bazaar`} kaufen`, $t`Zum Reforge-Amboss hinten beim Blacksmith im Hub gehen`, n > 1 ? $t`Alle ${n} Teile nacheinander umschmieden` : $t`${group === 'tool' ? $t`Werkzeug` : $t`Teil`} links, Stein rechts einlegen und bestätigen`] });
     }
     twoBest(options).forEach(push);
@@ -253,7 +258,7 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
       if (!n || !ok) continue;
       const name = `${pretty(quality)} ${pretty(gem)}`;
       push({ id: `gem-${tag}-${stat}-${quality}-${direct ? 'd' : 'm'}`, stat, n: `${name}${n > 1 ? ` ×${n}` : ''}${direct ? '' : $t` in freie Slots`}`, on, g: gain, c: cost, ah: unit.ah, k: `gem-${tag}-${direct ? gem : 'multi'}`, grp: tag,
-        t: opened ? $t`${opened === 1 ? $t`1 Slot wird` : $t`${opened} Slots werden`} freigeschaltet` : '', buy: `${gems} ${name} Gemstone`, cmd: `${name} Gemstone`,
+        t: opened ? $t`${opened === 1 ? $t`1 Slot wird` : $t`${opened} Slots werden`} freigeschaltet` : '', w: one(unit, gems), buy: `${gems} ${name} Gemstone`, cmd: `${name} Gemstone`,
         steps: [$t`${gems} ${name} im Bazaar kaufen`, $t`Zum Gemstone Grinder bei Geo gehen`, opened ? $t`Slots freischalten${direct ? '' : $t` (dafür brauchst du auch andere Gemstones)`} und Steine einsetzen` : $t`Steine einsetzen, die Slots sind schon offen`] });
     }
   }
@@ -276,7 +281,7 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
       const label = `${pretty(e.id.replace('ULTIMATE_', ''))}`;
       const total = b.count * n; const what = `${label} ${ROMAN[b.level]}`;
       options.push({ id: `ench-${tag}-${e.id}-${level}`, stat: e.stat, n: `${label} ${ROMAN[level]}${n > 1 ? ` ×${n}` : ''}`, on, g: gain, c: b.cost * n, ah: b.ah, k: `ench-${tag}-${e.id}`, grp: tag, t: e.note ? $t(e.note) : '',
-        buy: `${total} ${what}`, cmd: what, steps: [$t`${total} ${total > 1 ? $t`Bücher` : $t`Buch`} ${what} ${b.ah ? $t`im Auktionshaus` : $t`im Bazaar`} kaufen`, b.count > 1 ? $t`Am Amboss zu Stufe ${ROMAN[level]} kombinieren` : $t`Zum Amboss gehen`, n > 1 ? $t`Jedes Teil mit einem Buch kombinieren` : $t`Mit dem Teil kombinieren`] });
+        w: one(b, total), buy: `${total} ${what}`, cmd: what, steps: [$t`${total} ${total > 1 ? $t`Bücher` : $t`Buch`} ${what} ${b.ah ? $t`im Auktionshaus` : $t`im Bazaar`} kaufen`, b.count > 1 ? $t`Am Amboss zu Stufe ${ROMAN[level]} kombinieren` : $t`Zum Amboss gehen`, n > 1 ? $t`Jedes Teil mit einem Buch kombinieren` : $t`Mit dem Teil kombinieren`] });
     }
     twoBest(options).forEach(push);
   }
@@ -288,7 +293,7 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
       for (const it of neu.items.values()) {
         if (!/DRILL_ENGINE$/.test(it.id) || meets(it.id).length) continue;
         const b = buy(it.id); const gain = val(it.id, stat) - (p.it.drillEngine ? val(p.it.drillEngine, stat) : 0);
-        if (b && gain > 0) options.push({ id: `engine-${stat}-${it.id}`, stat, n: it.name, on, g: gain, c: b.unit, ah: b.ah, k: 'engine', u: `engine-${it.id}`, grp: tag, t: p.it.drillEngine ? $t`Ersetzt ${neu.name(p.it.drillEngine)}` : '', buy: `1 ${it.name}`, cmd: it.name,
+        if (b && gain > 0) options.push({ id: `engine-${stat}-${it.id}`, stat, n: it.name, on, g: gain, c: b.unit, ah: b.ah, k: 'engine', u: `engine-${it.id}`, grp: tag, t: p.it.drillEngine ? $t`Ersetzt ${neu.name(p.it.drillEngine)}` : '', w: one(b), buy: `1 ${it.name}`, cmd: it.name,
           steps: [$t`${it.name} kaufen`, $t`Zum Drill Mechanic gehen`, $t`Engine in den Drill einsetzen`] });
       }
       twoBest(options).forEach(push);
@@ -330,7 +335,7 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
         const names = need.map((s) => neu.name(s.id));
         const old = [...new Set(c.slots.map((s) => bySlot.get(s.slot)?.it.id).filter(Boolean))];
         options.push({ id: `gear-${stat}-${c.key}`, stat, n: c.name, on: old.length ? $t`ersetzt ${group === 'tool' ? neu.name(old[0]) : groupName(gear, group)}` : 'neu', g: gain, c: pr.reduce((a, x) => a + x.unit, 0), ah: !craft && pr.some((x) => x.ah), craft, k: `gear-${sk.id}-${group}`, u: `gear-${c.key}`, rep: old.length ? `${sk.id}-${group}` : null,
-          t: old.length ? $t`Reforge, Bücher und Steine fangen neu an` : '', buy: n === 1 ? `1 ${names[0]}` : $t`${n} Teile ${c.name}`, cmd: n === 1 ? names[0] : setName(c.key), item: need[0].id,
+          t: old.length ? $t`Reforge, Bücher und Steine fangen neu an` : '', buy: n === 1 ? `1 ${names[0]}` : $t`${n} Teile ${c.name}`, cmd: n === 1 ? names[0] : setName(c.key), item: need[0].id, w: craft ? null : { parts: pr.map((x) => [x.id, 1]), q: 1, unit: pr.reduce((a, x) => a + x.unit, 0) },
           steps: [craft ? $t`Craften ist günstiger als kaufen: ${names.join(', ')}` : $t`Kaufen: ${names.join(', ')}`, craft ? $t`Zutaten im Bazaar kaufen und im Recipe Book craften` : $t`Günstigstes Sofortkauf-Angebot nehmen`, group === 'tool' ? $t`Werkzeug benutzen, danach neu verzaubern` : $t`Anziehen und als Loadout speichern`] });
       }
       twoBest(options).forEach(push);
@@ -367,7 +372,7 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
       const need = shards - inBox;
       push({ id: `attr-${key}-${target}-${stat}`, u: `attr-${key}-${target}`, attr: key, a: 1, stat, n: $t`${a.abilityName} bis Stufe ${ROMAN[target]}`, on: $t`Attribut`, g: per * (target - level), c: Math.max(1, b.unit * need), ah: b.ah, k: ATTRIBUTE_GROUPS[key] || null,
         t: [cond && $t(cond[1]), level ? $t`Du hast Stufe ${ROMAN[level]}` : '', inBox ? $t`${inBox} Shards hast du schon` : ''].filter(Boolean).join('. '),
-        buy: `${need} ${a.displayName} Shard`, cmd: `${a.displayName} Shard`,
+        w: need ? one(b, need) : null, buy: `${need} ${a.displayName} Shard`, cmd: `${a.displayName} Shard`,
         steps: [need ? $t`${need} ${a.displayName} Shards im Bazaar kaufen` : $t`Du hast schon alle Shards`, $t`In die Hunting Box legen (Rechtsklick mit dem Shard)`, $t`In der Hunting Box einlösen, bis Stufe ${ROMAN[target]} erreicht ist`] });
     }
   }
@@ -394,7 +399,7 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
   const petRow = (type, extra) => {
     const b = buy(`${type};4`); const name = petName(type); const have = bestMine(type);
     if (!b) return null;
-    return { pet: type, u: `pet-${type}`, n: `Legendary ${name}`, on: $t`Pet`, c: b.unit, ah: true, k: 'pet', buy: `1 ${name}`, cmd: name,
+    return { pet: type, u: `pet-${type}`, n: `Legendary ${name}`, on: $t`Pet`, c: b.unit, ah: true, k: 'pet', w: one(b), buy: `1 ${name}`, cmd: name,
       t: [$t`Wert auf Level 100`, have ? $t`du hast ${pretty(have.tier)}, Level ${have.level}` : ''].filter(Boolean).join(', '),
       steps: [$t`Im Auktionshaus nach Legendary ${name} suchen`, $t`Günstigstes Sofortkauf-Angebot nehmen`, $t`Im Pet-Menü aktivieren und leveln`], ...extra };
   };
@@ -410,7 +415,7 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
   if (cow && gardenXp != null && cow.heldItem !== 'GREEN_BANDANA') {
     let lv = 0; let rest = gardenXp; for (const x of neu.constants.garden?.garden_exp || []) { if (rest < x) break; rest -= x; lv++; }
     const b = buy('GREEN_BANDANA');
-    if (b && lv) push({ id: 'bandana', stat: 'FF', n: 'Green Bandana', on: $t`Pet ${petName(cow.type)}`, g: 4 * lv, c: b.unit, ah: b.ah, t: $t`+4 pro Garden-Level, du hast ${lv}${cow.heldItem ? $t`. Ersetzt das jetzige Pet-Item` : ''}`, buy: '1 Green Bandana', cmd: 'Green Bandana',
+    if (b && lv) push({ id: 'bandana', stat: 'FF', n: 'Green Bandana', on: $t`Pet ${petName(cow.type)}`, g: 4 * lv, c: b.unit, ah: b.ah, t: $t`+4 pro Garden-Level, du hast ${lv}${cow.heldItem ? $t`. Ersetzt das jetzige Pet-Item` : ''}`, w: one(b), buy: '1 Green Bandana', cmd: 'Green Bandana',
       steps: [$t`Green Bandana im Auktionshaus suchen`, $t`Günstigstes Sofortkauf-Angebot nehmen`, $t`Pet-Menü öffnen, mit der Bandana Rechtsklick auf ${petName(cow.type)}`] });
   }
 
@@ -429,9 +434,15 @@ export function skillPlan({ summary, neu, prices, coster, owned, gardenResp = nu
       attrs: def.attrs.filter((k) => attrs[k]).map((k) => ({ ...attrs[k], row: rows.find((r) => r.attr === attrs[k].key)?.id || null })) });
   }
 
+  function farmTool() {
+    const t = (gearOf.farm || []).filter((x) => x.group === 'tool');
+    return t.length ? { label: groupName(gearOf.farm, 'tool'), ff: stat_(t[0].it, 'FF') } : null;
+  }
   const xpTable = neu.constants.leveling?.leveling_xp || [];
   return {
     skills: SKILLS.map((s) => { const v = summary.skills[s.key]; return { id: s.id, name: s.name, level: v?.level || 0, cap: v?.cap || s.max, max: Math.max(s.max, v?.cap || 0), progress: v?.progress || 0, xp: v?.xp || 0, known: Boolean(v), stats: s.stats, tip: $t(s.tip) }; }),
+    // The one farming tool counted in the Farming Fortune above; coins.js swaps it for the tool of each crop.
+    farmTool: farmTool(),
     stats: Object.fromEntries(Object.entries(STATS).map(([k, name]) => [k, { name, now: round(parts[k].reduce((a, [, v]) => a + v, 0)), parts: parts[k] }])),
     rows, loadouts, xpTable,
     known: { attributes: Boolean(stacks), inventory: Boolean(summary.apiFlags.inventory), garden: Boolean(gardenResp?.garden) },

@@ -20,6 +20,7 @@ export function snapshotOf(out, date = localDate()) {
     petScore: out.pets?.score ?? null, bestiaryTiers: out.bestiary?.tiers ?? null, hotmTier: out.hotm?.tier ?? null,
     gardenLevel: out.garden?.available ? out.garden.level : null, catacombs: out.dungeons?.catacombs?.level ?? null,
     hotfTier: out.trees?.[1]?.tier ?? null, perkLevels: out.trees ? out.trees.reduce((a, t) => a + t.levels, 0) : null, shardLevels: out.shards?.known ? out.shards.levels : null,
+    skills: Object.fromEntries((out.skillplan?.skills || []).filter((x) => x.known && x.level != null).map((x) => [x.id, x.level])), // single levels, for the weekly recap
   };
 }
 

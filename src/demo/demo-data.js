@@ -87,16 +87,22 @@ export function demoElection() {
     election: { year: 455 } } };
 }
 
-// 30 days of made-up snapshots ending at today's real numbers, so the history tab has something to show in demo mode.
+// 35 days of made-up snapshots ending at today's real numbers, so the history tab has something to show in demo mode.
 export function demoHistory(today) {
   const out = [];
   const now = new Date();
   let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  for (let i = 29; i >= 0; i--) {
+  const weekday = (now.getDay() + 6) % 7; // 0 = Monday
+  for (let i = 34; i >= 0; i--) {
+    if (i === weekday + 5) continue; // last Wednesday the planner was not opened
+    const w = Math.max(0, Math.ceil((i - weekday) / 7)); // whole weeks back; 0 = this week
     const d = new Date(now); d.setDate(now.getDate() - i);
     const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const back = i === 0 ? 0 : Math.round(i * 36 + rnd() * 20);
-    out.push({ ...today, date, sbXp: today.sbXp - back, coins: Math.round(today.coins * (1 - i * 0.012)), mp: Math.max(0, (today.mp || 0) - Math.floor(i / 6) * 5),
+    const back = i === 0 ? 0 : Math.round(i * 33 + (i > weekday + 7 ? 70 : (i - weekday) * 10) * (i > weekday ? 1 : 0) + rnd() * 20);
+    out.push({ ...today, date, sbXp: today.sbXp - back, coins: Math.round(today.coins * (1 - i * 0.012 + (i === weekday + 3 ? -0.09 : 0))), mp: Math.max(0, (today.mp || 0) - Math.floor(i / 6) * 5),
+      catacombs: today.catacombs == null ? null : today.catacombs - (i > weekday + 1 ? 1 : 0), shardLevels: today.shardLevels == null ? null : Math.max(0, today.shardLevels - w * 3),
+      perkLevels: today.perkLevels == null ? null : today.perkLevels - w * 11, bestiaryTiers: today.bestiaryTiers == null ? null : Math.max(0, today.bestiaryTiers - w * 4),
+      skills: today.skills && { ...today.skills, farm: today.skills.farm - (i > weekday + 2 ? 1 : 0), mine: today.skills.mine - (i > weekday + 9 ? 1 : 0) },
       skillAvg: today.skillAvg != null ? Math.round((today.skillAvg - i * 0.03) * 100) / 100 : null });
   }
   return out;

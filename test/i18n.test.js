@@ -9,7 +9,7 @@ import { $t, setLang, fmt, parseCoins, parseNum, sameText } from '../public/i18n
 import { gameText } from '../public/lang/game.js';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const GERMAN = ['public/app.js', 'public/areas.js', 'src/analysis/skillplan.js']; // written in German, the rest in English
+const GERMAN = ['public/app.js', 'public/areas.js', 'public/week.js', 'public/watch.js', 'src/analysis/skillplan.js', 'src/watch/api.js', 'src/watch/messages.js', 'src/watch/store.js']; // written in German, the rest in English
 // Names the game uses, or words that are the same in both languages.
 const SAME = new Set(fs.readFileSync(path.join(ROOT, 'test/fixtures/same-text.txt'), 'utf8').split('\n').filter(Boolean));
 
@@ -38,7 +38,7 @@ export function texts(src) {
 
 test('every text has both languages', () => {
   const missing = [];
-  const files = ['public', 'src', 'src/analysis', 'src/sources'].flatMap((d) => fs.readdirSync(path.join(ROOT, d)).filter((f) => f.endsWith('.js')).map((f) => `${d}/${f}`)).filter((f) => f !== 'public/i18n.js');
+  const files = ['public', 'src', 'src/analysis', 'src/sources', 'src/watch'].flatMap((d) => fs.readdirSync(path.join(ROOT, d)).filter((f) => f.endsWith('.js')).map((f) => `${d}/${f}`)).filter((f) => f !== 'public/i18n.js');
   for (const f of files) for (const k of texts(fs.readFileSync(path.join(ROOT, f), 'utf8'))) if (!((GERMAN.includes(f) ? EN : DE)[k] || SAME.has(k))) missing.push(`${f}: ${k}`);
   assert.deepEqual([...new Set(missing)], []);
 });
@@ -51,6 +51,11 @@ test('texts in the data files have both languages', async () => {
   const ladders = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/ladders.json'), 'utf8'));
   const en = Object.values(ladders).flatMap((a) => [a.title, a.options?.title, ...a.ladders.flatMap((l) => [l.title, ...l.tiers.map((t) => t.note)])]).filter(Boolean);
   assert.deepEqual([...new Set([...de.filter((k) => !EN[k]), ...en.filter((k) => !DE[k])])].filter((k) => !SAME.has(k)), []);
+});
+
+test('names in the weekly recap have both languages', async () => {
+  const { VALUES } = await import('../public/week.js');
+  assert.deepEqual(VALUES.map((v) => v.n).filter((k) => !EN[k] && !SAME.has(k)), []);
 });
 
 test('placeholders are the same in both languages', () => {
